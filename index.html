@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>こどものあそびば</title>
-<meta name="claude:search" content="幼児向けのタッチ遊びアプリ。しゃぼん玉わり、14種類の動物の鳴き声、3曲の自動演奏つき虹色の木琴、スタンプつきの指おえかき、色と形のクイズ、乗り物が走る道路、いないいないばあ、くだものを数えるかずあそび、タップで上がる花火、形はめとどうぶつの顔のパズル、読み上げつきのあいうえお表、鳴き声当てクイズ、どろんこのどうぶつを指でこすって洗うおふろの13の遊びがあります。大きなボタンと明るい色、音声つきで文字が読めなくても遊べます。赤ちゃん・幼児向けのタッチおもちゃ、知育アプリ。">
+<meta name="claude:search" content="幼児向けのタッチ遊びアプリ。しゃぼん玉わり、14種類の動物の鳴き声、3曲の自動演奏つき虹色の木琴、スタンプつきの指おえかき、色と形のクイズ、乗り物が走る道路、いないいないばあ、くだものを数えるかずあそび、タップで上がる花火、形はめとどうぶつの顔のパズル、読み上げつきのあいうえお表、鳴き声当てクイズ、どろんこのどうぶつを指でこすって洗うおふろ、しげみに隠れたどうぶつを探すかくれんぼ、同じ色のかごに入れるいろわけの15の遊びがあります。大きなボタンと明るい色、音声つきで文字が読めなくても遊べます。赤ちゃん・幼児向けのタッチおもちゃ、知育アプリ。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -21,7 +21,7 @@
    COLOUR sunny yellow ground, toy red, blue, green, orange, purple, teal, pink, indigo; night navy
    TYPE M PLUS Rounded 1c 800 for everything
    LAYOUT home 2x4 tiles filling the screen (4x2 on landscape); each toy is full screen with a hold-to-exit button */
-:root{color-scheme:light dark;--bg:light-dark(#ffe15a,#1d2250);--ink:light-dark(#3a2410,#fff6d6);--red:#ff5a4e;--blue:#2f8cff;--green:#22b66a;--orange:#ff9a1f;--purple:#9a5cf6;--teal:#12a9b4;--pink:#ff6fae;--indigo:#4f5bd5;--night:#26307e;--wood:#b5733a;--lime:#7fb800;--rose:#c2185b;--aqua:#2bb8e0}
+:root{color-scheme:light dark;--bg:light-dark(#ffe15a,#1d2250);--ink:light-dark(#3a2410,#fff6d6);--red:#ff5a4e;--blue:#2f8cff;--green:#22b66a;--orange:#ff9a1f;--purple:#9a5cf6;--teal:#12a9b4;--pink:#ff6fae;--indigo:#4f5bd5;--night:#26307e;--wood:#b5733a;--lime:#7fb800;--rose:#c2185b;--aqua:#2bb8e0;--olive:#4c9a2a;--slate:#56708a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
@@ -29,6 +29,7 @@ body{background:var(--bg);color:var(--ink);font:800 16px/1.3 "M PLUS Rounded 1c"
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 [hidden]{display:none!important}
 .view{position:fixed;inset:0;display:flex;flex-direction:column}
+.view>*{min-height:0}
 .pad{padding:calc(env(safe-area-inset-top,0px) + 84px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px))}
 #home{padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px));gap:12px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -106,7 +107,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 /* iro katachi */
 #iro{background:#ece3ff;color:#3a2410}
 .qrow{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:14px}
-.qt{font-size:clamp(28px,7vw,48px);line-height:1.05}
+.qt{font-size:clamp(22px,6.4vw,48px);line-height:1.05}
 .say{flex:none;width:56px;height:56px;border-radius:50%;background:var(--blue);display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 .say svg{width:30px;height:30px}
 .stars{position:fixed;top:calc(env(safe-area-inset-top,0px) + 22px);right:calc(env(safe-area-inset-right,0px) + 14px);display:flex;gap:4px}
@@ -205,6 +206,30 @@ span.kc{visibility:hidden}
 .ofText{font-size:clamp(28px,7vw,52px);line-height:1}
 .bub{position:fixed;border-radius:50%;background:rgba(255,255,255,.75);border:2px solid #fff;pointer-events:none;z-index:6}
 
+/* kakure */
+#kakure{background:linear-gradient(#bfe8ff 0 30%,#a5dd7a 30%);color:#24400f}
+.bushes{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-aspect-ratio:3/4){.bushes{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}}
+.bush{background:none;padding:0;display:flex;align-items:flex-end;justify-content:center;min-height:0;overflow:hidden}
+.bush svg{width:100%;height:100%;overflow:hidden}
+.bush .ani{transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+.bush.open .ani{transform:translateY(-78px)}
+.bush .leaf{transform-box:fill-box;transform-origin:50% 100%}
+.bush.shake .leaf{animation:shk .45s ease}
+@keyframes shk{20%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}80%{transform:rotate(-2deg)}}
+
+/* iro wake */
+#wake{background:#eef1f5;color:#2b3442}
+.warea{flex:1;position:relative;--w:80px}
+.wi,.bk{position:absolute;transform:translate(-50%,-50%)}
+.wi{width:var(--w);height:var(--w);touch-action:none;cursor:grab;filter:drop-shadow(0 5px 0 rgba(0,0,0,.18));transition:left .3s,top .3s,transform .3s;z-index:2}
+.wi svg,.bk svg{width:100%;height:100%;overflow:visible}
+.wi.drag{transition:none;z-index:4;transform:translate(-50%,-50%) scale(1.1)}
+.wi.in{pointer-events:none;transform:translate(-50%,-50%) scale(.55);z-index:3;filter:none}
+.bk{width:calc(var(--w) * 1.7);height:calc(var(--w) * 1.36);z-index:1;top:calc(100% - var(--w) * .72)}
+.bk.hit{animation:bkh .5s ease}
+@keyframes bkh{40%{transform:translate(-50%,-50%) scale(1.12)}}
+
 /* koe */
 #koe{background:#ffe3d6;color:#3a2410}
 .choices.three{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}
@@ -276,6 +301,14 @@ span.kc{visibility:hidden}
       <svg viewBox="0 0 200 160"><circle cx="70" cy="40" r="16" fill="rgba(255,255,255,.6)" stroke="#fff" stroke-width="4"/><circle cx="104" cy="24" r="10" fill="rgba(255,255,255,.6)" stroke="#fff" stroke-width="4"/><circle cx="132" cy="46" r="20" fill="rgba(255,255,255,.6)" stroke="#fff" stroke-width="4"/><path d="M14 74 L186 74 Q186 140 130 140 L70 140 Q14 140 14 74Z" fill="#fff"/><rect x="8" y="66" width="184" height="14" rx="7" fill="#fff"/><path d="M50 140 L42 154 M150 140 L158 154" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="60" cy="70" r="14" fill="#fff"/><circle cx="84" cy="64" r="16" fill="#fff"/><circle cx="112" cy="68" r="14" fill="#fff"/><circle cx="140" cy="64" r="15" fill="#fff"/></svg>
       おふろ
     </button>
+    <button class="tile" data-go="kakure" style="background:var(--olive)">
+      <svg viewBox="0 0 200 160" id="homeKakure"></svg>
+      かくれんぼ
+    </button>
+    <button class="tile" data-go="wake" style="background:var(--slate)">
+      <svg viewBox="0 0 200 160" id="homeWake"></svg>
+      いろわけ
+    </button>
   </div>
   <p class="note">もどるときは、ひだりうえのボタンを ながおし（おとな用）。音が出ます。</p>
 </section>
@@ -315,6 +348,12 @@ span.kc{visibility:hidden}
   <div class="tub" id="tub"><svg viewBox="0 0 200 200" id="ofFace"></svg><canvas id="mud"></canvas></div>
   <div class="ofText" id="ofText">ごしごし してね</div>
 </section>
+
+<section class="view pad" id="kakure" hidden>
+  <div class="qrow"><span class="qt" id="kkText"></span><button class="say" id="kkSay" aria-label="もういちど きく"><svg viewBox="0 0 32 32"><path d="M5 12 L11 12 L18 6 L18 26 L11 20 L5 20Z" fill="#fff"/><path d="M22 11 Q26 16 22 21 M25 8 Q31 16 25 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+  <div class="bushes" id="bushes"></div>
+</section>
+<section class="view pad" id="wake" hidden><div class="warea" id="warea"></div></section>
 
 <div class="sheet" id="sheet" hidden>
   <div class="card" role="dialog" aria-label="おとなメニュー">
@@ -367,7 +406,7 @@ const pop=(x,y,n=16)=>{if(RM.matches)return;for(let k=0;k<n;k++){const d=documen
 const popAt=(el,n)=>{const r=el.getBoundingClientRect();pop(r.left+r.width/2,r.top+r.height/2,n)};
 
 /* ---------- navigation ---------- */
-const views=['home','bubbles','animals','xylo','draw','iro','cars','peek','kazu','hanabi','hame','aiueo','koe','ofuro'];
+const views=['home','bubbles','animals','xylo','draw','iro','cars','peek','kazu','hanabi','hame','aiueo','koe','ofuro','kakure','wake'];
 const ENTER={};
 let cur='home';
 const show=v=>{cur=v;clearLater();try{speechSynthesis.cancel()}catch(e){}songStop();
@@ -744,6 +783,51 @@ tub.addEventListener('pointerdown',e=>{A();ofPts.add(e.pointerId);try{tub.setPoi
 tub.addEventListener('pointermove',e=>{if(ofPts.has(e.pointerId))scrub(e)});
 ['pointerup','pointercancel'].forEach(t=>tub.addEventListener(t,e=>ofPts.delete(e.pointerId)));
 ENTER.ofuro=()=>{of.done=true;requestAnimationFrame(ofRound)};
+
+/* ---------- kakurenbo (hide and seek) ---------- */
+const BUSH=`<g class="leaf"><circle cx="46" cy="150" r="40" fill="#2f9a3c"/><circle cx="154" cy="150" r="40" fill="#2f9a3c"/><circle cx="76" cy="122" r="42" fill="#3fae4a"/><circle cx="126" cy="120" r="44" fill="#3fae4a"/><circle cx="100" cy="150" r="46" fill="#45b852"/><rect x="10" y="150" width="180" height="50" fill="#45b852"/><circle cx="70" cy="128" r="6" fill="#ff7ab6"/><circle cx="132" cy="112" r="6" fill="#ffd21f"/><circle cx="150" cy="150" r="6" fill="#fff"/></g>`;
+$('#homeKakure').innerHTML=`<g transform="translate(0 -20)"><ellipse cx="80" cy="60" rx="12" ry="30" fill="#f4eee6"/><ellipse cx="80" cy="62" rx="6" ry="22" fill="#ffb7c6"/><ellipse cx="116" cy="60" rx="12" ry="30" fill="#f4eee6"/><ellipse cx="116" cy="62" rx="6" ry="22" fill="#ffb7c6"/></g><g transform="translate(0 -40)">${BUSH}</g>`;
+const bushes=$('#bushes');let kk={t:null,lock:false,last:-1};
+const kkAsk=()=>speak(kk.t.n+'さん、 どこかな？');
+const kkRound=()=>{kk.lock=false;const as=shuffle(pkAnimals).slice(0,3);let t;do{t=pick(as)}while(pkAnimals.indexOf(t)===kk.last);kk.last=pkAnimals.indexOf(t);kk.t=t;
+ const cells=shuffle([...as,null,null,null]);kk.cells=cells;
+ $('#kkText').textContent=t.n+'さん どこかな？';
+ bushes.innerHTML=cells.map((a,i)=>`<button class="bush" data-i="${i}" aria-label="しげみ"><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMax meet"><g class="ani">${a?`<g transform="translate(40 88) scale(.6)">${FACES[a.k]}</g>`:''}</g>${BUSH}</svg></button>`).join('');
+ later(kkAsk,300)};
+bushes.addEventListener('pointerdown',e=>{const b=e.target.closest('.bush');if(!b||kk.lock)return;A();const a=kk.cells[b.dataset.i];
+ b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');noise(.25,.25,2500);
+ if(!a){later(()=>speak('いないね'),150);return}
+ b.classList.add('open');a.fx();
+ if(a===kk.t){clearLater();kk.lock=true;popAt(b,24);yay();later(()=>speak('みつけた！ '+a.n+'さん！'),300);
+  later(()=>bushes.querySelectorAll('.bush').forEach((x,i)=>{if(kk.cells[i])x.classList.add('open')}),1200);later(kkRound,3600)}
+ else{later(()=>speak(a.n+'さん だったね'),300);later(()=>b.classList.remove('open'),1700)}});
+$('#kkSay').addEventListener('click',()=>{A();if(kk.t)kkAsk()});
+ENTER.kakure=kkRound;
+
+/* ---------- iro wake (colour sorting) ---------- */
+const warea=$('#warea'),WX=[.18,.5,.82];
+const BASKET=c=>`<path d="M14 40 L186 40 L166 146 Q164 150 158 150 L42 150 Q36 150 34 146Z" fill="${c}"/><path d="M28 66 L172 66 M34 94 L166 94 M40 122 L160 122" stroke="rgba(0,0,0,.18)" stroke-width="6"/><rect x="6" y="28" width="188" height="20" rx="10" fill="${c}" stroke="rgba(0,0,0,.2)" stroke-width="4"/>`;
+$('#homeWake').innerHTML=`<g transform="translate(6 70) scale(.45)">${BASKET('#ff4d4d')}</g><g transform="translate(104 70) scale(.45)">${BASKET('#ffd21f')}</g><circle cx="52" cy="72" r="16" fill="#ff4d4d" stroke="#fff" stroke-width="4"/><circle cx="148" cy="60" r="16" fill="#ffd21f" stroke="#fff" stroke-width="4"/><circle cx="100" cy="32" r="16" fill="#2f8cff" stroke="#fff" stroke-width="4"/>`;
+let wk={left:0,cols:[],cnt:[0,0,0]},wdrag=null;
+const sizeW=()=>{const w=warea.clientWidth,h=warea.clientHeight;if(w)warea.style.setProperty('--w',Math.min(w/5.4,h/4.6)+'px')};
+const roW=new ResizeObserver(sizeW);roW.observe(warea);
+const wkRound=()=>{const cols=shuffle(COLORS).slice(0,3),spots=shuffle([[.18,.14],[.5,.14],[.82,.14],[.18,.42],[.5,.42],[.82,.42]]);
+ const items=shuffle([0,0,1,1,2,2]).map((c,i)=>({c,s:pick(SHAPES),at:spots[i]}));wk={left:6,cols,cnt:[0,0,0]};
+ warea.innerHTML=cols.map((c,i)=>`<div class="bk" data-c="${i}" style="left:${WX[i]*100}%"><svg viewBox="0 0 200 160">${BASKET(c[1])}</svg></div>`).join('')
+  +items.map(it=>`<div class="wi" data-c="${it.c}" data-x="${it.at[0]}" data-y="${it.at[1]}" style="left:${it.at[0]*100}%;top:${it.at[1]*100}%"><svg viewBox="0 0 100 100">${it.s[1](cols[it.c][1])}</svg></div>`).join('');
+ sizeW();later(()=>speak('おなじ いろの かごに いれてね'),300)};
+const wMove=e=>{if(!wdrag||e.pointerId!==wdrag.id)return;wdrag.p.style.left=(e.clientX-wdrag.r.left)+'px';wdrag.p.style.top=(e.clientY-wdrag.r.top)+'px'};
+warea.addEventListener('pointerdown',e=>{const p=e.target.closest('.wi');if(!p||wdrag||p.classList.contains('in'))return;A();e.preventDefault();
+ try{p.setPointerCapture(e.pointerId)}catch(err){}wdrag={p,id:e.pointerId,r:warea.getBoundingClientRect()};p.classList.add('drag');wMove(e);tone(600,.1,'sine',.15,1.5);speak(wk.cols[p.dataset.c][0])});
+warea.addEventListener('pointermove',wMove);
+const wDrop=e=>{if(!wdrag||e.pointerId!==wdrag.id)return;const{p}=wdrag;wdrag=null;p.classList.remove('drag');
+ const bk=[...warea.querySelectorAll('.bk')].find(b=>{const r=b.getBoundingClientRect(),m=20;return e.clientX>r.left-m&&e.clientX<r.right+m&&e.clientY>r.top-m-30&&e.clientY<r.bottom+m});
+ if(bk&&bk.dataset.c===p.dataset.c){const c=+p.dataset.c,n=wk.cnt[c]++;p.classList.add('in');p.style.left=`calc(${WX[c]*100}% + var(--w) * ${n?.35:-.35})`;p.style.top='calc(100% - var(--w) * .95)';
+  bk.classList.remove('hit');void bk.offsetWidth;bk.classList.add('hit');popAt(bk,12);tone(880,.15,'triangle',.25);tone(1320,.25,'triangle',.2,1,.12);
+  if(--wk.left===0){later(()=>{yay();speak('ぜんぶ できた！ すごいね！');pop(innerWidth/2,innerHeight/2,30)},500);later(wkRound,3200)}else speak('はいった！')}
+ else{p.style.left=p.dataset.x*100+'%';p.style.top=p.dataset.y*100+'%';tone(250,.2,'triangle',.12,.8);if(bk)speak(wk.cols[p.dataset.c][0]+'の かごは どれかな？')}};
+['pointerup','pointercancel'].forEach(t=>warea.addEventListener(t,wDrop));
+ENTER.wake=()=>{wdrag=null;wkRound()};
 
 /* ---------- keep the screen awake while playing; offline install ---------- */
 let wl=null;
