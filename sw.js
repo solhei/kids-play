@@ -1,5 +1,7 @@
-﻿// Offline support: serve from cache, refresh the cache in the background.
-const CACHE = 'asobiba-v7';
+﻿// Offline support.
+// Pages (navigations): network first, so updates show at once; cache when offline.
+// Everything else: cache first, refreshed in the background.
+const CACHE = 'asobiba-v8';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -16,10 +18,19 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  const ok = url.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
-  if (!ok) return;
+  const same = url.origin === location.origin;
+  if (!same && !/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) return;
+
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req).then(res => {
+      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./', copy)); }
+      return res;
+    }).catch(() => caches.match('./').then(hit => hit || caches.match('index.html'))));
+    return;
+  }
+
   e.respondWith(caches.open(CACHE).then(async c => {
-    const hit = await c.match(req, {ignoreSearch: url.origin === location.origin});
+    const hit = await c.match(req, {ignoreSearch: same});
     const net = fetch(req).then(res => {
       if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone());
       return res;
