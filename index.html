@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>こどものあそびば</title>
-<meta name="claude:search" content="幼児向けのタッチ遊びアプリ。しゃぼん玉わり、14種類の動物の鳴き声、3曲の自動演奏つき虹色の木琴、スタンプつきの指おえかき、色と形のクイズ、乗り物が走る道路、いないいないばあ、くだものを数えるかずあそび、タップで上がる花火、形をはめるパズル、読み上げつきのあいうえお表、鳴き声当てクイズの12の遊びがあります。大きなボタンと明るい色、音声つきで文字が読めなくても遊べます。赤ちゃん・幼児向けのタッチおもちゃ、知育アプリ。">
+<meta name="claude:search" content="幼児向けのタッチ遊びアプリ。しゃぼん玉わり、14種類の動物の鳴き声、3曲の自動演奏つき虹色の木琴、スタンプつきの指おえかき、色と形のクイズ、乗り物が走る道路、いないいないばあ、くだものを数えるかずあそび、タップで上がる花火、形はめとどうぶつの顔のパズル、読み上げつきのあいうえお表、鳴き声当てクイズの12の遊びがあります。大きなボタンと明るい色、音声つきで文字が読めなくても遊べます。赤ちゃん・幼児向けのタッチおもちゃ、知育アプリ。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -160,6 +160,11 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .piece{touch-action:none;cursor:grab;filter:drop-shadow(0 6px 0 rgba(0,0,0,.2));transition:left .3s ease,top .3s ease;z-index:1}
 .piece.drag{transition:none;z-index:3;transform:translate(-50%,-50%) scale(1.08);filter:drop-shadow(0 12px 4px rgba(0,0,0,.25))}
 .piece.done{filter:none;pointer-events:none;z-index:0}
+.piece.jig{width:var(--q);height:var(--q)}
+.piece.jig svg{overflow:hidden;background:#fffbe8}
+.piece.jig.done svg{background:#fffbe8}
+.ghost{position:absolute;left:50%;top:26%;width:calc(var(--q) * 2);height:calc(var(--q) * 2);transform:translate(-50%,-50%);border-radius:10px;pointer-events:none;background:linear-gradient(#0000 calc(50% - 2px),rgba(60,30,10,.35) 0 calc(50% + 2px),#0000 0),linear-gradient(90deg,#0000 calc(50% - 2px),rgba(60,30,10,.35) 0 calc(50% + 2px),#0000 0),rgba(255,251,232,.55)}
+.ghost svg{width:100%;height:100%;opacity:.28;filter:grayscale(1)}
 
 /* aiueo */
 #aiueo{background:#fff5d6;color:#3a2410}
@@ -233,7 +238,7 @@ span.kc{visibility:hidden}
     </button>
     <button class="tile" data-go="hame" style="background:var(--wood)">
       <svg viewBox="0 0 200 160"><rect x="8" y="14" width="184" height="78" rx="16" fill="rgba(255,255,255,.3)"/><circle cx="56" cy="53" r="26" fill="rgba(60,30,10,.45)"/><polygon points="144,24 151,43 171,43 155,55 161,74 144,62 127,74 133,55 117,43 137,43" fill="rgba(60,30,10,.45)"/><polygon points="120,92 128,113 150,113 132,126 139,148 120,135 101,148 108,126 90,113 112,113" fill="#ffd21f" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg>
-      かたちはめ
+      パズル
     </button>
     <button class="tile" data-go="aiueo" style="background:var(--lime)">
       <svg viewBox="0 0 200 160"><rect x="44" y="8" width="112" height="112" rx="26" fill="#fff"/><text x="100" y="98" text-anchor="middle" font-size="88" font-weight="800" fill="#3a2410" font-family="M PLUS Rounded 1c,sans-serif">あ</text><circle cx="40" cy="138" r="10" fill="#fff"/><circle cx="160" cy="138" r="10" fill="#fff"/><circle cx="100" cy="146" r="7" fill="#fff"/></svg>
@@ -578,24 +583,32 @@ ENTER.hanabi=()=>{hLast=0;rk=[];sp=[]};
 
 /* ---------- katachi hame (shape sorter) ---------- */
 const puz=$('#puz'),HX=[.2,.5,.8],HY=.26,PY=.76;
-let hm={left:0,ss:[]},drag=null;
-const sizePuz=()=>{const w=puz.clientWidth,h=puz.clientHeight;if(w)puz.style.setProperty('--s',Math.min(w/3.6,h/2.7)+'px')};
+let hm={left:0,pcs:[],round:0,jig:false},drag=null;
+const pSize=(w,h)=>{const s=Math.min(w/3.6,h/2.7);return[s,s*.68]};
+const sizePuz=()=>{const w=puz.clientWidth,h=puz.clientHeight;if(!w)return;const[s,q]=pSize(w,h);puz.style.setProperty('--s',s+'px');puz.style.setProperty('--q',q+'px')};
 const roPuz=new ResizeObserver(sizePuz);roPuz.observe(puz);
-const hmRound=()=>{const ss=shuffle(SHAPES).slice(0,3),cs=shuffle(COLORS).slice(0,3),xs=shuffle(HX);hm={left:3,ss};
- puz.innerHTML='<div class="board"></div>'+ss.map((s,i)=>`<div class="hole" style="left:${HX[i]*100}%;top:${HY*100}%"><svg viewBox="0 0 100 100">${s[1]('rgba(60,30,10,.38)').split('#3a2410').join('rgba(60,30,10,.5)')}</svg></div>`).join('')
-  +ss.map((s,i)=>`<div class="piece" data-i="${i}" data-hx="${HX[i]}" data-px="${xs[i]}" style="left:${xs[i]*100}%;top:${PY*100}%"><svg viewBox="0 0 100 100">${s[1](cs[i][1])}</svg></div>`).join('');
- sizePuz();later(()=>speak('おなじ かたちの ところに いれてね'),300)};
+const hmRound=()=>{hm.round++;const jig=hm.round%2===0;let html='<div class="board"></div>',pcs=[];
+ if(!jig){const ss=shuffle(SHAPES).slice(0,3),cs=shuffle(COLORS).slice(0,3),xs=shuffle(HX);
+  html+=ss.map((s,i)=>`<div class="hole" style="left:${HX[i]*100}%;top:${HY*100}%"><svg viewBox="0 0 100 100">${s[1]('rgba(60,30,10,.38)').split('#3a2410').join('rgba(60,30,10,.5)')}</svg></div>`).join('');
+  pcs=ss.map((s,i)=>({svg:`<svg viewBox="0 0 100 100">${s[1](cs[i][1])}</svg>`,css:[HX[i]*100+'%',HY*100+'%'],at:(w,h)=>[HX[i]*w,HY*h],home:xs[i],say:s[0],cls:''}))}
+ else{const a=pick(pkAnimals),hx=shuffle([.14,.38,.62,.86]);hm.animal=a;
+  html+=`<div class="ghost"><svg viewBox="0 0 200 200">${FACES[a.k]}</svg></div>`;
+  pcs=[0,1,2,3].map(k=>{const qx=k%2,qy=k>>1;return{svg:`<svg viewBox="${qx*100} ${qy*100} 100 100">${FACES[a.k]}</svg>`,
+   css:[`calc(50% + var(--q) * ${qx-.5})`,`calc(${HY*100}% + var(--q) * ${qy-.5})`],at:(w,h,q)=>[w/2+q*(qx-.5),HY*h+q*(qy-.5)],home:hx[k],say:'',cls:' jig'}})}
+ hm.left=pcs.length;hm.pcs=pcs;hm.jig=jig;
+ puz.innerHTML=html+pcs.map((p,i)=>`<div class="piece${p.cls}" data-i="${i}" style="left:${p.home*100}%;top:${PY*100}%">${p.svg}</div>`).join('');
+ sizePuz();later(()=>speak(jig?'どうぶつの パズル。 だれかな？':'おなじ かたちの ところに いれてね'),300)};
 const hmMove=e=>{if(!drag||e.pointerId!==drag.id)return;drag.p.style.left=(e.clientX-drag.r.left)+'px';drag.p.style.top=(e.clientY-drag.r.top)+'px'};
 puz.addEventListener('pointerdown',e=>{const p=e.target.closest('.piece');if(!p||drag||p.classList.contains('done'))return;A();e.preventDefault();
  try{p.setPointerCapture(e.pointerId)}catch(err){}drag={p,id:e.pointerId,r:puz.getBoundingClientRect()};p.classList.add('drag');hmMove(e);
- tone(600,.1,'sine',.15,1.5);speak(hm.ss[p.dataset.i][0])});
+ tone(600,.1,'sine',.15,1.5);const say=hm.pcs[p.dataset.i].say;if(say)speak(say)});
 puz.addEventListener('pointermove',hmMove);
 const hmDrop=e=>{if(!drag||e.pointerId!==drag.id)return;const{p,r}=drag;drag=null;p.classList.remove('drag');
- const x=e.clientX-r.left,y=e.clientY-r.top,s=Math.min(r.width/3.6,r.height/2.7);
- if(Math.hypot(x-p.dataset.hx*r.width,y-HY*r.height)<s*.6){p.style.left=p.dataset.hx*100+'%';p.style.top=HY*100+'%';p.classList.add('done');popAt(p,14);
-  tone(880,.15,'triangle',.25);tone(1320,.25,'triangle',.2,1,.12);speak('ぴったり！');
-  if(--hm.left===0){later(()=>{yay();speak('できた！ すごいね！');pop(innerWidth/2,innerHeight/2,30)},700);later(hmRound,3000)}}
- else{p.style.left=p.dataset.px*100+'%';p.style.top=PY*100+'%';tone(250,.2,'triangle',.12,.8)}};
+ const pc=hm.pcs[p.dataset.i],x=e.clientX-r.left,y=e.clientY-r.top,[s,q]=pSize(r.width,r.height),[tx,ty]=pc.at(r.width,r.height,q);
+ if(Math.hypot(x-tx,y-ty)<(hm.jig?q*.5:s*.6)){p.style.left=pc.css[0];p.style.top=pc.css[1];p.classList.add('done');popAt(p,14);
+  tone(880,.15,'triangle',.25);tone(1320,.25,'triangle',.2,1,.12);if(!hm.jig||hm.left>1)speak('ぴったり！');
+  if(--hm.left===0){const a=hm.jig&&hm.animal;later(()=>{yay();if(a){a.fx();later(()=>speak(a.n+'！ できたね！'),300)}else speak('できた！ すごいね！');pop(innerWidth/2,innerHeight/2,30)},600);later(hmRound,3400)}}
+ else{p.style.left=pc.home*100+'%';p.style.top=PY*100+'%';tone(250,.2,'triangle',.12,.8)}};
 ['pointerup','pointercancel'].forEach(t=>puz.addEventListener(t,hmDrop));
 ENTER.hame=()=>{drag=null;hmRound()};
 
