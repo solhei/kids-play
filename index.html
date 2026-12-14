@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>こどものあそびば</title>
-<meta name="claude:search" content="幼児向けのタッチ遊びアプリ。しゃぼん玉わり、14種類の動物の鳴き声、虹色の木琴、指でおえかき、色と形のクイズ、乗り物が走る道路、いないいないばあ、くだものを数えるかずあそび、タップで上がる花火、形をはめるパズル、読み上げつきのあいうえお表、鳴き声当てクイズの12の遊びがあります。大きなボタンと明るい色、音声つきで文字が読めなくても遊べます。赤ちゃん・幼児向けのタッチおもちゃ、知育アプリ。">
+<meta name="claude:search" content="幼児向けのタッチ遊びアプリ。しゃぼん玉わり、14種類の動物の鳴き声、3曲の自動演奏つき虹色の木琴、スタンプつきの指おえかき、色と形のクイズ、乗り物が走る道路、いないいないばあ、くだものを数えるかずあそび、タップで上がる花火、形をはめるパズル、読み上げつきのあいうえお表、鳴き声当てクイズの12の遊びがあります。大きなボタンと明るい色、音声つきで文字が読めなくても遊べます。赤ちゃん・幼児向けのタッチおもちゃ、知育アプリ。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -70,8 +70,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .bar i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.7)}
 .bar.hit{animation:hit .35s ease}
 @keyframes hit{0%{transform:scale(1)}30%{transform:scale(.94,1.04);filter:brightness(1.25)}100%{transform:scale(1)}}
-.song,.next{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:calc(env(safe-area-inset-right,0px) + 14px);background:var(--blue);color:#fff;border-radius:999px;padding:12px 18px;font-size:16px;min-height:52px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
-.next{background:var(--green);font-size:22px;padding:12px 26px;animation:nx 1s ease-in-out infinite alternate}
+.next{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:calc(env(safe-area-inset-right,0px) + 14px);color:#fff;border-radius:999px;min-height:52px;box-shadow:0 4px 0 rgba(0,0,0,.2);background:var(--green);font-size:22px;padding:12px 26px;animation:nx 1s ease-in-out infinite alternate}
+.songs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding-top:14px}
+.song{background:var(--blue);color:#fff;border-radius:999px;padding:10px 16px;font-size:16px;min-height:48px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.song.on{background:var(--red)}
 @keyframes nx{to{transform:scale(1.08)}}
 #draw{background:#fff}
 #draw canvas{flex:1;height:auto;min-height:0}
@@ -81,6 +83,9 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .sw.on{transform:scale(1.18);outline:4px solid #3a2410;outline-offset:3px}
 .sw.rb{background:conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)}
 .sw.clr{background:#fff;font-size:24px;display:grid;place-items:center;color:#3a2410;border:3px solid #3a2410}
+.sw.stp{background:#fff;display:grid;place-items:center;padding:8px}
+.sw.stp svg{width:100%;height:100%}
+@media(max-width:560px){.sw{width:44px;height:44px}.pal{gap:8px}}
 
 /* iro katachi */
 #iro{background:#ece3ff;color:#3a2410}
@@ -113,8 +118,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 @keyframes bob{to{transform:translateY(-4%)}}
 .lt{animation:blink .5s steps(1) infinite}
 @keyframes blink{50%{fill:#3b7bff}}
-.vbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-@media(max-width:560px){.vbar{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.vbar{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.vbar{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.rot{animation:rot .12s linear infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes rot{to{transform:scaleX(.15)}}
 .vb{background:#fffbe8;border-radius:18px;box-shadow:0 4px 0 rgba(0,0,0,.15);padding:6px 8px;height:clamp(60px,11vh,96px)}
 .vb svg{width:100%;height:100%}
 .vb:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.15)}
@@ -177,7 +184,7 @@ span.kc{visibility:hidden}
 .ch.an2 span{flex:1;white-space:nowrap;text-align:center}
 @media(min-aspect-ratio:1/1){.choices.three{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}.ch.an2{flex-direction:column;justify-content:center;gap:4px;padding:5%}.ch.an2 svg{width:100%;height:auto;max-width:none;aspect-ratio:auto;flex:1 1 0;min-height:0}.ch.an2 span{flex:none}}
 
-@media(prefers-reduced-motion:reduce){.an.bounce svg,.bar.hit,.ch.ok,.ch.no,.next,.veh svg,.lt,#pkSvg.bounce #pkFace,.kcard{animation:none}.tile,.paw,.fr b,.piece{transition:none}}
+@media(prefers-reduced-motion:reduce){.an.bounce svg,.bar.hit,.ch.ok,.ch.no,.next,.veh svg,.lt,.rot,#pkSvg.bounce #pkFace,.kcard{animation:none}.tile,.paw,.fr b,.piece{transition:none}}
 </style>
 </head>
 <body>
@@ -242,7 +249,7 @@ span.kc{visibility:hidden}
 
 <section class="view" id="bubbles" hidden><canvas id="bc"></canvas></section>
 <section class="view pad" id="animals" hidden><div class="agrid" id="agrid"></div></section>
-<section class="view pad" id="xylo" hidden><div class="bars" id="bars"></div><button class="song" id="songBtn">♪ きらきらぼし</button></section>
+<section class="view pad" id="xylo" hidden><div class="bars" id="bars"></div><div class="songs" id="songs"></div></section>
 <section class="view" id="draw" hidden><canvas id="dc"></canvas><div class="pal" id="pal"></div></section>
 <section class="view pad" id="iro" hidden>
   <div class="stars" id="qStars"></div>
@@ -374,9 +381,15 @@ xy.addEventListener('pointerdown',e=>{if(e.target.closest('.song'))return;A();co
 xy.addEventListener('pointermove',e=>{if(!lastBar.has(e.pointerId))return;const i=barAt(e);if(i!==lastBar.get(e.pointerId)){lastBar.set(e.pointerId,i);if(i>=0)strike(i)}});
 ['pointerup','pointercancel','pointerleave'].forEach(t=>xy.addEventListener(t,e=>lastBar.delete(e.pointerId)));
 const TWINKLE=[0,0,4,4,5,5,4,-1,3,3,2,2,1,1,0,-1,4,4,3,3,2,2,1,-1,4,4,3,3,2,2,1,-1,0,0,4,4,5,5,4,-1,3,3,2,2,1,1,0];
+const KAERU=[0,1,2,3,2,1,0,-1,2,3,4,5,4,3,2,-1,0,-1,0,-1,0,-1,0,-1,0,0,1,1,2,2,3,3,2,1,0];
+const MARY=[2,1,0,1,2,2,2,-1,1,1,1,-1,2,4,4,-1,2,1,0,1,2,2,2,2,1,1,2,1,0];
+const SONGS=[['きらきらぼし',TWINKLE,420],['かえるのうた',KAERU,360],['メリーさんのひつじ',MARY,380]];
+$('#songs').innerHTML=SONGS.map((s,i)=>`<button class="song" data-s="${i}">♪ ${s[0]}</button>`).join('');
 let songTimers=[];
-const songStop=()=>{songTimers.forEach(clearTimeout);songTimers=[]};
-$('#songBtn').addEventListener('click',()=>{A();if(songTimers.length){songStop();return}TWINKLE.forEach((n,k)=>songTimers.push(setTimeout(()=>{if(n>=0)strike(n);if(k===TWINKLE.length-1)songTimers=[]},k*420)))});
+const songStop=()=>{songTimers.forEach(clearTimeout);songTimers=[];document.querySelectorAll('.song.on').forEach(b=>b.classList.remove('on'))};
+$('#songs').addEventListener('click',e=>{const b=e.target.closest('.song');if(!b)return;A();const was=b.classList.contains('on');songStop();if(was)return;
+ const[,notes,ms]=SONGS[b.dataset.s];b.classList.add('on');
+ notes.forEach((n,k)=>songTimers.push(setTimeout(()=>{if(n>=0)strike(n);if(k===notes.length-1)later(songStop,600)},k*ms)))});
 
 /* ---------- canvases ---------- */
 const bc=$('#bc'),bx=bc.getContext('2d'),dc=$('#dc'),dx=dc.getContext('2d'),hc=$('#hc'),hx=hc.getContext('2d');
@@ -413,13 +426,27 @@ requestAnimationFrame(loop);
 const COLS=['#ff4d4d','#ff9a1f','#ffd21f','#22b66a','#2f8cff','#a056ff','#7a4a24','#222'];
 let col=COLS[0],rainbow=false,hue=0;
 const pal=$('#pal');
-pal.innerHTML=COLS.map((c,i)=>`<button class="sw${i?'':' on'}" data-c="${c}" style="background:${c}" aria-label="いろ"></button>`).join('')+`<button class="sw rb" data-c="rb" aria-label="にじいろ"></button><button class="sw clr" id="clr" aria-label="けす">✕</button>`;
+const STAMPS={
+ star:()=>{const p=new Path2D();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,q=k%2?21:48;p.lineTo(50+Math.cos(a)*q,54+Math.sin(a)*q)}p.closePath();return p},
+ heart:()=>new Path2D('M50 90 C18 68 6 52 6 34 C6 19 17 10 30 10 C40 10 46 16 50 24 C54 16 60 10 70 10 C83 10 94 19 94 34 C94 52 82 68 50 90Z'),
+ flower:()=>{const p=new Path2D();for(let k=0;k<5;k++){const a=k*Math.PI*2/5-Math.PI/2;p.moveTo(50+Math.cos(a)*26+20,50+Math.sin(a)*26);p.arc(50+Math.cos(a)*26,50+Math.sin(a)*26,20,0,Math.PI*2)}return p}
+};
+const STP_ICON={star:'<polygon points="50,6 61,38 95,38 67,58 78,92 50,72 22,92 33,58 5,38 39,38" fill="#ffc400"/>',heart:'<path d="M50 90 C18 68 6 52 6 34 C6 19 17 10 30 10 C40 10 46 16 50 24 C54 16 60 10 70 10 C83 10 94 19 94 34 C94 52 82 68 50 90Z" fill="#ff4d6d"/>',flower:'<g fill="#ff7ab6">'+[0,1,2,3,4].map(k=>{const a=k*Math.PI*2/5-Math.PI/2;return`<circle cx="${(50+Math.cos(a)*26).toFixed(1)}" cy="${(50+Math.sin(a)*26).toFixed(1)}" r="20"/>`}).join('')+'</g><circle cx="50" cy="50" r="14" fill="#ffd21f"/>'};
+let stamp=null;
+pal.innerHTML=COLS.map((c,i)=>`<button class="sw${i?'':' on'}" data-c="${c}" style="background:${c}" aria-label="いろ"></button>`).join('')+`<button class="sw rb" data-c="rb" aria-label="にじいろ"></button>`
+ +Object.keys(STAMPS).map(k=>`<button class="sw stp" data-st="${k}" aria-label="スタンプ"><svg viewBox="0 0 100 100">${STP_ICON[k]}</svg></button>`).join('')
+ +`<button class="sw clr" id="clr" aria-label="けす">✕</button>`;
 pal.addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;A();
  if(b.id==='clr'){const w=dc.clientWidth,h=dc.clientHeight;dx.fillStyle='#fff';dx.fillRect(0,0,w,h);tone(900,.3,'sine',.2,.4);return}
- pal.querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s===b));rainbow=b.dataset.c==='rb';if(!rainbow)col=b.dataset.c;tone(700,.12,'sine',.2,1.4)});
+ pal.querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s===b));
+ if(b.dataset.st){stamp=b.dataset.st}else{stamp=null;rainbow=b.dataset.c==='rb';if(!rainbow)col=b.dataset.c}
+ tone(700,.12,'sine',.2,1.4)});
+const putStamp=(x,y)=>{const s=rnd(.6,1)*Math.min(130,Math.max(90,dc.clientWidth/6))/100;dx.save();dx.translate(x,y);dx.rotate(rnd(-.4,.4));dx.scale(s,s);dx.translate(-50,-50);
+ dx.fillStyle=pick(COLS.slice(0,6));dx.fill(STAMPS[stamp]());if(stamp==='flower'){dx.fillStyle='#ffd21f';dx.beginPath();dx.arc(50,50,14,0,Math.PI*2);dx.fill()}dx.restore();
+ tone(PENTA[Math.floor(rnd(0,8))],.2,'triangle',.18,1.6)};
 const pts=new Map();
 const dpos=e=>{const r=dc.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-dc.addEventListener('pointerdown',e=>{A();const p=dpos(e);pts.set(e.pointerId,p);dx.fillStyle=rainbow?`hsl(${hue},90%,55%)`:col;dx.beginPath();dx.arc(p[0],p[1],10,0,Math.PI*2);dx.fill();tone(PENTA[Math.floor(rnd(0,5))],.25,'sine',.08)});
+dc.addEventListener('pointerdown',e=>{A();const p=dpos(e);if(stamp){putStamp(p[0],p[1]);return}pts.set(e.pointerId,p);dx.fillStyle=rainbow?`hsl(${hue},90%,55%)`:col;dx.beginPath();dx.arc(p[0],p[1],10,0,Math.PI*2);dx.fill();tone(PENTA[Math.floor(rnd(0,5))],.25,'sine',.08)});
 dc.addEventListener('pointermove',e=>{const q=pts.get(e.pointerId);if(!q)return;const p=dpos(e);hue=(hue+3)%360;
  dx.strokeStyle=rainbow?`hsl(${hue},90%,55%)`:col;dx.lineWidth=20;dx.lineCap='round';dx.lineJoin='round';dx.beginPath();dx.moveTo(q[0],q[1]);dx.lineTo(p[0],p[1]);dx.stroke();pts.set(e.pointerId,p)});
 ['pointerup','pointercancel','pointerleave'].forEach(t=>dc.addEventListener(t,e=>pts.delete(e.pointerId)));
@@ -467,7 +494,11 @@ const VEH=[
  {k:'bus',n:'バス',s:'ぷっぷー',svg:`<rect x="8" y="20" width="226" height="90" rx="16" fill="#ff9a1f"/>${[22,62,102,142].map(x=>`<rect x="${x}" y="34" width="32" height="30" rx="5" fill="#cfeeff"/>`).join('')}<rect x="184" y="34" width="38" height="44" rx="6" fill="#cfeeff"/><rect x="8" y="84" width="226" height="7" fill="#fff"/><circle cx="228" cy="98" r="5" fill="#ffe15a"/>${wh([56,186])}`,
   fx:()=>{tone(392,.16,'square',.08);tone(392,.45,'square',.08,1,.24)}},
  {k:'plane',n:'ひこうき',s:'びゅーん',sky:true,svg:`<path d="M18 66 L4 22 L32 22 L62 62Z" fill="#2f8cff"/><ellipse cx="122" cy="74" rx="106" ry="24" fill="#fff" stroke="#c4c9d2" stroke-width="3"/><path d="M206 62 Q222 64 226 74 L204 74Z" fill="#2b3442"/>${[70,90,110,130,150,170].map(x=>`<circle cx="${x}" cy="68" r="5" fill="#2f8cff"/>`).join('')}<path d="M104 82 L70 128 L98 128 L150 84Z" fill="#2f8cff"/>`,
-  fx:()=>{tone(900,1.6,'sawtooth',.04,.4);tone(300,1.6,'triangle',.1,.6)}}
+  fx:()=>{tone(900,1.6,'sawtooth',.04,.4);tone(300,1.6,'triangle',.1,.6)}},
+ {k:'shinkansen',n:'しんかんせん',s:'しゅっぱつ しんこう',svg:`<path d="M8 40 Q8 30 18 30 L140 30 Q196 30 230 84 Q236 100 220 104 L18 104 Q8 104 8 94Z" fill="#fff" stroke="#c4c9d2" stroke-width="3"/><path d="M9 78 L222 78 Q230 84 228 92 L9 92Z" fill="#2f6fd6"/>${[22,46,70,94,118].map(x=>`<rect x="${x}" y="44" width="14" height="18" rx="4" fill="#2b3442"/>`).join('')}<path d="M152 40 Q184 42 204 64 L168 64 Z" fill="#2b3442"/>${[34,64,164,194].map(x=>`<circle cx="${x}" cy="112" r="10" fill="#2b2b33"/>`).join('')}`,
+  fx:()=>{noise(1.6,.25,3000);tone(700,1.4,'sine',.05,1.6)}},
+ {k:'heli',n:'ヘリコプター',s:'ばらばらばら',sky:true,svg:`<rect x="112" y="30" width="10" height="20" fill="#555"/><rect class="rot" x="36" y="26" width="164" height="8" rx="4" fill="#555"/><rect x="18" y="72" width="90" height="14" rx="7" fill="#ffb020"/><circle cx="24" cy="76" r="14" fill="none" stroke="#555" stroke-width="4"/><ellipse cx="136" cy="82" rx="66" ry="36" fill="#ffb020"/><path d="M150 52 Q194 56 200 84 L150 84Z" fill="#bfe6ff"/><path d="M96 118 L104 128 M168 118 L160 128" stroke="#555" stroke-width="5" stroke-linecap="round"/><rect x="80" y="126" width="110" height="7" rx="3.5" fill="#555"/>`,
+  fx:()=>{for(let k=0;k<14;k++)noise(.07,.35,700,k*.09)}}
 ];
 $('#homeCar').innerHTML=VEH[4].svg;
 $('#vbar').innerHTML=VEH.map((v,i)=>`<button class="vb" data-i="${i}" aria-label="${v.n}"><svg viewBox="0 0 240 140">${v.svg}</svg></button>`).join('');
