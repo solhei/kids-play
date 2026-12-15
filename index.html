@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>こどものあそびば</title>
-<meta name="claude:search" content="幼児向けのタッチ遊びアプリ。しゃぼん玉わり、14種類の動物の鳴き声、3曲の自動演奏つき虹色の木琴、スタンプつきの指おえかき、色と形のクイズ、乗り物が走る道路、いないいないばあ、くだものを数えるかずあそび、タップで上がる花火、形はめとどうぶつの顔のパズル、読み上げつきのあいうえお表、鳴き声当てクイズ、どろんこのどうぶつを指でこすって洗うおふろ、しげみに隠れたどうぶつを探すかくれんぼ、同じ色のかごに入れるいろわけの15の遊びと、クリアでもらえるシールを集めるシールちょうがあります。大きなボタンと明るい色、音声つきで文字が読めなくても遊べます。赤ちゃん・幼児向けのタッチおもちゃ、知育アプリ。">
+<meta name="claude:search" content="幼児向けのタッチ遊びアプリ。しゃぼん玉わり、14種類の動物の鳴き声、3曲の自動演奏つき虹色の木琴、スタンプつきの指おえかき、色と形のクイズ、乗り物が走る道路、いないいないばあ、くだものを数えるかずあそび、タップで上がる花火、形はめとどうぶつの顔のパズル、読み上げつきのあいうえお表、鳴き声当てクイズ、どろんこのどうぶつを指でこすって洗うおふろ、しげみに隠れたどうぶつを探すかくれんぼ、同じ色のかごに入れるいろわけ、ボタンを押してどうぶつを行きたい階へ運ぶエレベーターの16の遊びと、クリアでもらえるシールを集めるシールちょうがあります。大きなボタンと明るい色、音声つきで文字が読めなくても遊べます。赤ちゃん・幼児向けのタッチおもちゃ、知育アプリ。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -30,6 +30,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 [hidden]{display:none!important}
 .view{position:fixed;inset:0;display:flex;flex-direction:column}
 .view>*{min-height:0}
+#ev{background:linear-gradient(light-dark(#7fd3f7,#1b2a63) 50%,#cfd7de 50%);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#ev iframe{flex:1;width:100%;border:0;display:block}
 .pad{padding:calc(env(safe-area-inset-top,0px) + 84px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px))}
 #home{padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px));gap:12px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -324,6 +326,10 @@ span.kc{visibility:hidden}
       <svg viewBox="0 0 200 160" id="homeWake"></svg>
       いろわけ
     </button>
+    <button class="tile" data-go="ev" style="background:#1e93d6">
+      <svg viewBox="0 0 200 160"><rect x="34" y="8" width="104" height="146" rx="12" fill="#fff"/><rect x="44" y="20" width="84" height="134" fill="#ffdf8e"/><circle cx="66" cy="72" r="12" fill="#b5733b"/><circle cx="106" cy="72" r="12" fill="#b5733b"/><ellipse cx="86" cy="134" rx="27" ry="24" fill="#b5733b"/><circle cx="86" cy="92" r="30" fill="#b5733b"/><ellipse cx="86" cy="102" rx="12" ry="9" fill="#f3d3a4"/><circle cx="75" cy="88" r="4.5" fill="#2b1d0e"/><circle cx="97" cy="88" r="4.5" fill="#2b1d0e"/><ellipse cx="86" cy="98" rx="5" ry="3.5" fill="#2b1d0e"/><path d="M44 20h14v134H44zM114 20h14v134h-14z" fill="#b9c6d1"/><circle cx="170" cy="58" r="20" fill="#ffd21f" stroke="#fff" stroke-width="5"/><path d="M170 46l11 18h-22z" fill="#3a2410"/><circle cx="170" cy="108" r="20" fill="#fff"/><path d="M170 120l11-18h-22z" fill="#3a2410"/></svg>
+      エレベーター
+    </button>
     <button class="tile" data-go="seal" style="background:#fffdf5;color:#3a2410">
       <svg viewBox="0 0 200 160" id="homeSeal"></svg>
       シール
@@ -373,6 +379,7 @@ span.kc{visibility:hidden}
   <div class="bushes" id="bushes"></div>
 </section>
 <section class="view pad" id="wake" hidden><div class="warea" id="warea"></div></section>
+<section class="view" id="ev" hidden></section>
 <section class="view pad" id="seal" hidden>
   <div class="qrow"><span class="qt" id="sealN"></span></div>
   <div class="book" id="book"></div>
@@ -432,13 +439,14 @@ const pop=(x,y,n=16)=>{if(RM.matches)return;for(let k=0;k<n;k++){const d=documen
 const popAt=(el,n)=>{const r=el.getBoundingClientRect();pop(r.left+r.width/2,r.top+r.height/2,n)};
 
 /* ---------- navigation ---------- */
-const views=['home','bubbles','animals','xylo','draw','iro','cars','peek','kazu','hanabi','hame','aiueo','koe','ofuro','kakure','wake','seal'];
+const views=['home','bubbles','animals','xylo','draw','iro','cars','peek','kazu','hanabi','hame','aiueo','koe','ofuro','kakure','wake','ev','seal'];
 const ENTER={};
 let cur='home';
 const show=v=>{cur=v;clearLater();try{speechSynthesis.cancel()}catch(e){}songStop();
  document.querySelectorAll('#scene .veh').forEach(e=>e.remove());
  views.forEach(n=>$('#'+n).hidden=n!==v);$('#back').hidden=v==='home';
  if(v==='bubbles'||v==='draw'||v==='hanabi')requestAnimationFrame(sizeAll);
+ if(v!=='ev')$('#ev').replaceChildren();
  if(ENTER[v])ENTER[v]()};
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{A();tone(660,.15,'sine',.2,1.5);show(b.dataset.go)}));
 const back=$('#back');let holdT=null;
@@ -857,6 +865,10 @@ const wDrop=e=>{if(!wdrag||e.pointerId!==wdrag.id)return;const{p}=wdrag;wdrag=nu
  else{p.style.left=p.dataset.x*100+'%';p.style.top=p.dataset.y*100+'%';tone(250,.2,'triangle',.12,.8);if(bk)speak(wk.cols[p.dataset.c][0]+'の かごは どれかな？')}};
 ['pointerup','pointercancel'].forEach(t=>warea.addEventListener(t,wDrop));
 ENTER.wake=()=>{wdrag=null;wkRound()};
+
+/* ---------- elevator (elevator.html in a frame) ---------- */
+ENTER.ev=()=>{const f=document.createElement('iframe');f.src='elevator.html';f.title='どうぶつエレベーター';f.allow='autoplay';$('#ev').replaceChildren(f)};
+addEventListener('message',e=>{const f=$('#ev iframe');if(f&&e.source===f.contentWindow&&e.data==='elevator-clear')reward()});
 
 /* ---------- stickers ---------- */
 const STKEY='asobiba-stickers';

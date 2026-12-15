@@ -1,8 +1,8 @@
 ﻿// Offline support.
 // Pages (navigations): network first, so updates show at once; cache when offline.
 // Everything else: cache first, refreshed in the background.
-const CACHE = 'asobiba-v8';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png'];
+const CACHE = 'asobiba-v9';
+const CORE = ['./', 'index.html', 'elevator.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -22,10 +22,12 @@ self.addEventListener('fetch', e => {
   if (!same && !/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) return;
 
   if (req.mode === 'navigate') {
+    // The elevator game is its own page (shown in a frame): keep it apart from the home page's cache.
+    const key = url.pathname.endsWith('/elevator.html') ? 'elevator.html' : './';
     e.respondWith(fetch(req).then(res => {
-      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./', copy)); }
+      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
       return res;
-    }).catch(() => caches.match('./').then(hit => hit || caches.match('index.html'))));
+    }).catch(() => caches.match(key).then(hit => hit || caches.match('index.html'))));
     return;
   }
 
