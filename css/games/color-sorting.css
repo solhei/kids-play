@@ -1,0 +1,68 @@
+/* いろわけ */
+
+#wake {
+  background: #eef1f5;
+  color: #2b3442;
+}
+
+.sorting-area {
+  flex: 1;
+  position: relative;
+  --w: 80px;
+}
+
+.sorting-item,
+.basket {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.sorting-item {
+  width: var(--w);
+  height: var(--w);
+  touch-action: none;
+  cursor: grab;
+  filter: drop-shadow(0 5px 0 rgba(0, 0, 0, 0.18));
+  transition:
+    left 0.3s,
+    top 0.3s,
+    transform 0.3s;
+  z-index: 2;
+}
+
+.sorting-item svg,
+.basket svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.sorting-item.drag {
+  transition: none;
+  z-index: 4;
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+.sorting-item.in {
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.55);
+  z-index: 3;
+  filter: none;
+}
+
+.basket {
+  width: calc(var(--w) * 1.7);
+  height: calc(var(--w) * 1.36);
+  z-index: 1;
+  top: calc(100% - var(--w) * 0.72);
+}
+
+.basket.hit {
+  animation: basket-hit 0.5s ease;
+}
+
+@keyframes basket-hit {
+  40% {
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+}

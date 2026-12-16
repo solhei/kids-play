@@ -1,0 +1,147 @@
+/* のりもの */
+
+.vehicle-bar {
+  padding: 12px max(16px, env(safe-area-inset-right, 0px))
+    calc(env(safe-area-inset-bottom, 0px) + 12px) max(16px, env(safe-area-inset-left, 0px));
+  background: #f2efe6;
+}
+
+#cars {
+  background: #8fd3ff;
+}
+
+.scene {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(#8fd3ff 0 58%, #7ccf5a 58% 64%, #5d6470 64% 94%, #7ccf5a 94%);
+}
+
+.scene::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 78.5%;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, #fff 0 44px, transparent 44px 88px);
+}
+
+.sun {
+  position: absolute;
+  right: 8%;
+  top: 10%;
+  width: min(16vw, 14vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffd21f;
+  box-shadow: 0 0 0 14px rgba(255, 210, 31, 0.3);
+}
+
+.cloud {
+  position: absolute;
+  width: min(24vw, 22vh);
+  height: min(8vw, 7vh);
+  background: #fff;
+  border-radius: 999px;
+}
+
+.cloud::before {
+  content: '';
+  position: absolute;
+  left: 22%;
+  bottom: 40%;
+  width: 45%;
+  aspect-ratio: 1;
+  background: #fff;
+  border-radius: 50%;
+}
+
+.vehicle {
+  position: absolute;
+  left: 0;
+  height: 26%;
+  aspect-ratio: 240/140;
+  z-index: 1;
+  cursor: pointer;
+}
+
+.vehicle.flying {
+  height: 20%;
+}
+
+.vehicle svg {
+  width: 100%;
+  height: 100%;
+  animation: vehicle-bob 0.35s ease-in-out infinite alternate;
+}
+
+.vehicle.flying svg {
+  animation-duration: 1.2s;
+}
+
+@keyframes vehicle-bob {
+  to {
+    transform: translateY(-4%);
+  }
+}
+
+.siren {
+  animation: siren-blink 0.5s steps(1) infinite;
+}
+
+@keyframes siren-blink {
+  50% {
+    fill: #3b7bff;
+  }
+}
+
+.vehicle-bar {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 700px) {
+  .vehicle-bar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.rotor {
+  animation: rotor-spin 0.12s linear infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes rotor-spin {
+  to {
+    transform: scaleX(0.15);
+  }
+}
+
+.vehicle-button {
+  background: #fffbe8;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+  padding: 6px 8px;
+  height: clamp(60px, 11vh, 96px);
+}
+
+.vehicle-button svg {
+  width: 100%;
+  height: 100%;
+}
+
+.vehicle-button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vehicle svg,
+  .siren,
+  .rotor {
+    animation: none;
+  }
+}

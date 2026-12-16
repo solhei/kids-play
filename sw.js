@@ -1,42 +1,136 @@
-﻿// Offline support.
-// Pages (navigations): network first, so updates show at once; cache when offline.
-// Everything else: cache first, refreshed in the background.
-const CACHE = 'asobiba-v9';
-const CORE = ['./', 'index.html', 'elevator.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png'];
+// オフラインでも遊べるようにする Service Worker
+//
+// ・アプリのファイル：ネットを優先し、つながらないときは保存したものを使う。
+//   全ファイルを同じ決まりにして、新しいファイルと古いファイルが混ざらないようにしている
+// ・フォント：保存したものを優先し、うらで新しくする
 
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+// ファイルを足したり消したりしたら、CORE を直して番号を上げる
+const CACHE = 'asobiba-v10';
+const CORE = [
+  './',
+  'index.html',
+  'manifest.webmanifest',
+  'icon-192.png',
+  'icon-512.png',
+  'icon-maskable.png',
+  'apple-touch-icon.png',
+  'css/base.css',
+  'css/components.css',
+  'css/games/animals.css',
+  'css/games/bath.css',
+  'css/games/bubbles.css',
+  'css/games/color-shape-quiz.css',
+  'css/games/color-sorting.css',
+  'css/games/counting.css',
+  'css/games/drawing.css',
+  'css/games/elevator.css',
+  'css/games/fireworks.css',
+  'css/games/hide-and-seek.css',
+  'css/games/hiragana.css',
+  'css/games/peekaboo.css',
+  'css/games/puzzle.css',
+  'css/games/vehicles.css',
+  'css/games/voice-quiz.css',
+  'css/games/xylophone.css',
+  'css/screens/home.css',
+  'css/screens/parent-menu.css',
+  'css/screens/sticker-book.css',
+  'js/assets/animals.js',
+  'js/assets/fruits.js',
+  'js/assets/replay-button.js',
+  'js/assets/shapes.js',
+  'js/assets/vehicles.js',
+  'js/core/animation-loop.js',
+  'js/core/app-features.js',
+  'js/core/audio.js',
+  'js/core/canvas.js',
+  'js/core/dom.js',
+  'js/core/drag.js',
+  'js/core/effects.js',
+  'js/core/navigation.js',
+  'js/core/random.js',
+  'js/core/settings.js',
+  'js/core/stickers.js',
+  'js/core/storage.js',
+  'js/core/timers.js',
+  'js/games/animals.js',
+  'js/games/bath.js',
+  'js/games/bubbles.js',
+  'js/games/color-shape-quiz.js',
+  'js/games/color-sorting.js',
+  'js/games/counting.js',
+  'js/games/drawing.js',
+  'js/games/elevator/car.js',
+  'js/games/elevator/elevator.js',
+  'js/games/elevator/floors.js',
+  'js/games/elevator/passengers.js',
+  'js/games/fireworks.js',
+  'js/games/hide-and-seek.js',
+  'js/games/hiragana.js',
+  'js/games/index.js',
+  'js/games/peekaboo.js',
+  'js/games/puzzle.js',
+  'js/games/vehicles.js',
+  'js/games/voice-quiz.js',
+  'js/games/xylophone.js',
+  'js/main.js',
+  'js/screens/home.js',
+  'js/screens/parent-menu.js',
+  'js/screens/sticker-book.js',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(saveCoreFiles());
 });
 
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+self.addEventListener('activate', (event) => {
+  event.waitUntil(deleteOldCaches());
 });
 
-self.addEventListener('fetch', e => {
-  const req = e.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  const same = url.origin === location.origin;
-  if (!same && !/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) return;
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
 
-  if (req.mode === 'navigate') {
-    // The elevator game is its own page (shown in a frame): keep it apart from the home page's cache.
-    const key = url.pathname.endsWith('/elevator.html') ? 'elevator.html' : './';
-    e.respondWith(fetch(req).then(res => {
-      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
-      return res;
-    }).catch(() => caches.match(key).then(hit => hit || caches.match('index.html'))));
-    return;
+  const url = new URL(request.url);
+  if (url.origin === location.origin) event.respondWith(networkFirst(request));
+  else if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname))
+    event.respondWith(cacheFirst(request));
+});
+
+async function saveCoreFiles() {
+  const cache = await caches.open(CACHE);
+  // ブラウザが持っている古いファイルを使わず、必ず取り直す
+  await cache.addAll(CORE.map((path) => new Request(path, { cache: 'reload' })));
+  await self.skipWaiting();
+}
+
+async function deleteOldCaches() {
+  const names = await caches.keys();
+  await Promise.all(names.filter((name) => name !== CACHE).map((name) => caches.delete(name)));
+  await self.clients.claim();
+}
+
+async function networkFirst(request) {
+  const cache = await caches.open(CACHE);
+  try {
+    const response = await fetch(request, { cache: 'no-cache' });
+    if (response.ok) cache.put(request, response.clone());
+    return response;
+  } catch (error) {
+    const saved = await cache.match(request, { ignoreSearch: true });
+    if (saved) return saved;
+    throw error;
   }
+}
 
-  e.respondWith(caches.open(CACHE).then(async c => {
-    const hit = await c.match(req, {ignoreSearch: same});
-    const net = fetch(req).then(res => {
-      if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone());
-      return res;
-    }).catch(() => hit);
-    return hit || net;
-  }));
-});
+async function cacheFirst(request) {
+  const cache = await caches.open(CACHE);
+  const saved = await cache.match(request);
+  const update = fetch(request)
+    .then((response) => {
+      if (response.ok || response.type === 'opaque') cache.put(request, response.clone());
+      return response;
+    })
+    .catch((error) => saved ?? Promise.reject(error));
+  return saved ?? update;
+}

@@ -1,0 +1,106 @@
+/* パズル */
+
+#hame {
+  background: #f6ead2;
+  color: #3a2410;
+}
+
+.puzzle-area {
+  flex: 1;
+  position: relative;
+  --s: 100px;
+}
+
+.board {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 52%;
+  background: #d9a066;
+  border-radius: 28px;
+  box-shadow: inset 0 -8px 0 rgba(0, 0, 0, 0.15);
+}
+
+.hole,
+.piece {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  transform: translate(-50%, -50%);
+}
+
+.hole svg,
+.piece svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.piece {
+  touch-action: none;
+  cursor: grab;
+  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.2));
+  transition:
+    left 0.3s ease,
+    top 0.3s ease;
+  z-index: 1;
+}
+
+.piece.drag {
+  transition: none;
+  z-index: 3;
+  transform: translate(-50%, -50%) scale(1.08);
+  filter: drop-shadow(0 12px 4px rgba(0, 0, 0, 0.25));
+}
+
+.piece.done {
+  filter: none;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.piece.jigsaw {
+  width: var(--q);
+  height: var(--q);
+}
+
+.piece.jigsaw svg {
+  overflow: hidden;
+  background: #fffbe8;
+}
+
+.piece.jigsaw.parent-menu-close svg {
+  background: #fffbe8;
+}
+
+.ghost {
+  position: absolute;
+  left: 50%;
+  top: 26%;
+  width: calc(var(--q) * 2);
+  height: calc(var(--q) * 2);
+  transform: translate(-50%, -50%);
+  border-radius: 10px;
+  pointer-events: none;
+  background: linear-gradient(
+      #0000 calc(50% - 2px),
+      rgba(60, 30, 10, 0.35) 0 calc(50% + 2px),
+      #0000 0
+    ),
+    linear-gradient(90deg, #0000 calc(50% - 2px), rgba(60, 30, 10, 0.35) 0 calc(50% + 2px), #0000 0),
+    rgba(255, 251, 232, 0.55);
+}
+
+.ghost svg {
+  width: 100%;
+  height: 100%;
+  opacity: 0.28;
+  filter: grayscale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece {
+    transition: none;
+  }
+}

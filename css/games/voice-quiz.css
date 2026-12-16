@@ -1,0 +1,56 @@
+/* だれのこえ？ */
+
+#koe {
+  background: #ffe3d6;
+  color: #3a2410;
+}
+
+.choices.choices-animals {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+
+.choice.choice-animal {
+  padding: 4% 8%;
+  font-size: clamp(22px, 6vw, 34px);
+  gap: 8%;
+  justify-content: flex-start;
+}
+
+.choice.choice-animal svg {
+  width: auto;
+  height: 100%;
+  max-width: 55%;
+  aspect-ratio: 1;
+  flex: none;
+}
+
+.choice.choice-animal span {
+  flex: 1;
+  white-space: nowrap;
+  text-align: center;
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .choices.choices-animals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .choice.choice-animal {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 5%;
+  }
+  .choice.choice-animal svg {
+    width: 100%;
+    height: auto;
+    max-width: none;
+    aspect-ratio: auto;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .choice.choice-animal span {
+    flex: none;
+  }
+}

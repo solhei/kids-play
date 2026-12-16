@@ -1,0 +1,172 @@
+/* いくつかのゲームで共通して使う部品 */
+
+.back-button {
+  position: fixed;
+  z-index: 5;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  left: calc(env(safe-area-inset-left, 0px) + 12px);
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.15);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+
+.back-button svg {
+  position: absolute;
+  inset: 0;
+}
+
+.back-button .ring {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 6;
+  stroke-dasharray: 170;
+  stroke-dashoffset: 170;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+
+.back-button.hold .ring {
+  transition: stroke-dashoffset 1s linear;
+  stroke-dashoffset: 0;
+}
+
+.back-button span {
+  position: absolute;
+  left: 68px;
+  white-space: nowrap;
+  color: #3a2410;
+  background: rgba(255, 255, 255, 0.75);
+  padding: 5px 8px;
+  border-radius: 8px;
+}
+
+.effects {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  overflow: hidden;
+}
+
+.confetti {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+@keyframes bounce {
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.18, 0.85);
+  }
+  50% {
+    transform: scale(0.9, 1.12) translateY(-10%);
+  }
+  75% {
+    transform: scale(1.05, 0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.question-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.question-text {
+  font-size: clamp(22px, 6.4vw, 48px);
+  line-height: 1.05;
+}
+
+.replay-button {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--blue);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+}
+
+.replay-button svg {
+  width: 30px;
+  height: 30px;
+}
+
+.choices {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (min-aspect-ratio: 3/2) {
+  .choices {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+
+.choice {
+  background: #fff;
+  border-radius: 28px;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8%;
+}
+
+.choice svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.choice.correct {
+  animation: correct-pop 0.6s ease;
+  background: #fff6c2;
+}
+
+.choice.wrong {
+  animation: wrong-shake 0.4s ease;
+}
+
+@keyframes correct-pop {
+  40% {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes wrong-shake {
+  20%,
+  60% {
+    transform: translateX(-10px);
+  }
+  40%,
+  80% {
+    transform: translateX(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice.correct,
+  .choice.wrong {
+    animation: none;
+  }
+}

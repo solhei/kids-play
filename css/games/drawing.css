@@ -1,0 +1,74 @@
+/* おえかき */
+
+#draw {
+  background: #fff;
+}
+
+#draw canvas {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.palette {
+  padding: 12px max(16px, env(safe-area-inset-right, 0px))
+    calc(env(safe-area-inset-bottom, 0px) + 12px) max(16px, env(safe-area-inset-left, 0px));
+  background: #f2efe6;
+}
+
+.palette {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.swatch {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+  transition: transform 0.1s;
+}
+
+.swatch.on {
+  transform: scale(1.18);
+  outline: 4px solid #3a2410;
+  outline-offset: 3px;
+}
+
+.swatch.rainbow {
+  background: conic-gradient(red, orange, yellow, lime, cyan, blue, magenta, red);
+}
+
+.swatch.clear {
+  background: #fff;
+  font-size: 24px;
+  display: grid;
+  place-items: center;
+  color: #3a2410;
+  border: 3px solid #3a2410;
+}
+
+.swatch.stamp {
+  background: #fff;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+}
+
+.swatch.stamp svg {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 560px) {
+  .swatch {
+    width: 44px;
+    height: 44px;
+  }
+  .palette {
+    gap: 8px;
+  }
+}

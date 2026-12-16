@@ -1,0 +1,43 @@
+/* おふろ */
+
+#ofuro {
+  background: repeating-linear-gradient(0deg, #cfeefa 0 46px, #bfe6f5 46px 48px), #cfeefa;
+  color: #1f4a5c;
+  align-items: center;
+  justify-content: center;
+  gap: 2vh;
+  touch-action: none;
+}
+
+.tub {
+  position: relative;
+  width: min(86vw, 62vh);
+  aspect-ratio: 1;
+  touch-action: none;
+}
+
+.tub svg,
+.tub canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tub.clean svg {
+  animation: bounce 0.6s ease;
+}
+
+.bath-text {
+  font-size: clamp(28px, 7vw, 52px);
+  line-height: 1;
+}
+
+.soap-bubble {
+  position: fixed;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  border: 2px solid #fff;
+  pointer-events: none;
+  z-index: 6;
+}

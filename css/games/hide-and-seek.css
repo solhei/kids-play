@@ -1,0 +1,66 @@
+/* かくれんぼ */
+
+#kakure {
+  background: linear-gradient(#bfe8ff 0 30%, #a5dd7a 30%);
+  color: #24400f;
+}
+
+.bushes {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-aspect-ratio: 3/4) {
+  .bushes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.bush {
+  background: none;
+  padding: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bush svg {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.bush .hidden-animal {
+  transition: transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.bush.open .hidden-animal {
+  transform: translateY(-78px);
+}
+
+.bush .bush-leaf {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.bush.shake .bush-leaf {
+  animation: bush-shake 0.45s ease;
+}
+
+@keyframes bush-shake {
+  20% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+  80% {
+    transform: rotate(-2deg);
+  }
+}

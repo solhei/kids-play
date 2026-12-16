@@ -1,0 +1,76 @@
+/* おとなメニュー */
+
+.parent-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  background: rgba(20, 14, 6, 0.5);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow: auto;
+}
+
+.parent-menu .parent-menu-card {
+  background: #fffdf5;
+  color: #3a2410;
+  border-radius: 24px;
+  padding: 20px 22px;
+  width: min(560px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  font-weight: 500;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.parent-menu h2 {
+  margin: 0 0 6px;
+}
+
+.parent-menu h3 {
+  margin: 16px 0 8px;
+}
+
+.game-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.game-toggles button,
+.segmented button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #eee6d6;
+  color: #3a2410;
+}
+
+.game-toggles button[aria-pressed='true'],
+.segmented button[aria-pressed='true'] {
+  background: #2f8cff;
+  color: #fff;
+}
+
+.segmented {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.parent-menu .parent-menu-close {
+  margin-top: 20px;
+  width: 100%;
+  min-height: 52px;
+  border-radius: 16px;
+  background: #22b66a;
+  color: #fff;
+}
+
+.game-toggles button:focus-visible,
+.segmented button:focus-visible,
+.parent-menu .parent-menu-close:focus-visible,
+.pill-button:focus-visible {
+  outline: 3px solid #2f8cff;
+  outline-offset: 2px;
+}

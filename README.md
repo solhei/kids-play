@@ -43,5 +43,50 @@
 
 ## しくみ
 
-- `index.html` と、エレベーターの `elevator.html` で動きます（画像はすべてSVGで描画、音はWeb Audioで合成、声はブラウザの音声合成）
-- `sw.js` / `manifest.webmanifest` / アイコンはオフライン・ホーム画面追加用
+素の HTML / CSS / JavaScript（ES Modules）だけで動きます。ビルドやライブラリは使っていません。画像はすべて SVG、音は Web Audio で合成、声はブラウザの音声合成です。
+
+```
+index.html            ページの枠と、CSS・JavaScript の読み込み
+js/
+  main.js             アプリの入り口
+  games/              あそび。1つのあそびが1ファイル
+    index.js          あそびの一覧（ホームにならぶ順）
+    bubbles.js        しゃぼんだま
+    animals.js        どうぶつ
+    xylophone.js      もっきん
+    drawing.js        おえかき
+    color-shape-quiz.js  いろ・かたち
+    vehicles.js       のりもの
+    peekaboo.js       いないいないばあ
+    counting.js       かず
+    fireworks.js      はなび
+    puzzle.js         パズル
+    hiragana.js       あいうえお
+    voice-quiz.js     だれのこえ？
+    bath.js           おふろ
+    hide-and-seek.js  かくれんぼ
+    color-sorting.js  いろわけ
+    elevator/         エレベーター（大きいので、本体・かご・階・どうぶつの4ファイル）
+  screens/            ホーム、おとなメニュー、シールちょう
+  core/               共通の処理（音と声、画面の切りかえ、紙ふぶき、ドラッグ、シール、設定など）
+  assets/             共通の絵のデータ（どうぶつ、のりもの、くだもの、形）
+css/                  js/ と同じ分け方のスタイル
+sw.js, manifest.webmanifest, アイコン   オフライン・ホーム画面追加用
+```
+
+### 手元で動かす
+
+ES Modules は `index.html` を直接開いても動かないので、簡単なサーバーを使います。
+
+```
+python3 -m http.server 8000
+```
+
+そのあと http://localhost:8000/ を開きます。
+
+### あそびを足す
+
+1. `js/games/` にファイルを作る（形は `js/games/index.js` のコメントを参照）
+2. `js/games/index.js` の `GAMES` に足す
+3. スタイルがあれば `css/games/` に作り、`index.html` で読み込む
+4. `sw.js` の `CORE` にファイルを足し、`CACHE` の番号を上げる

@@ -1,0 +1,93 @@
+/* あいうえお */
+
+#aiueo {
+  background: #fff5d6;
+  color: #3a2410;
+}
+
+.kana-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .kana-grid {
+    grid-auto-flow: column;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    direction: rtl;
+  }
+}
+
+.kana-cell {
+  border-radius: 14px;
+  font-size: clamp(20px, min(7vw, 6.5vh), 48px);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
+}
+
+span.kana-cell {
+  visibility: hidden;
+}
+
+.kana-cell:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+}
+
+.kana-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  background: rgba(58, 36, 16, 0.35);
+}
+
+.kana-popup[hidden] {
+  display: none;
+}
+
+.kana-card {
+  background: #fff;
+  border-radius: 36px;
+  padding: 20px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.15);
+  animation: popup-in 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+  min-width: min(70vw, 360px);
+}
+
+.kana-card b {
+  font-size: min(34vw, 28vh);
+  line-height: 1;
+  color: var(--c);
+}
+
+.kana-card svg {
+  width: min(40vw, 24vh);
+  height: min(36vw, 22vh);
+}
+
+.kana-card span {
+  font-size: clamp(24px, 6vw, 40px);
+}
+
+@keyframes popup-in {
+  from {
+    transform: scale(0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kana-card {
+    animation: none;
+  }
+}

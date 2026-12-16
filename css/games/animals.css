@@ -1,0 +1,63 @@
+/* どうぶつ */
+
+#animals {
+  background: #9be07a;
+}
+
+.animal-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.animal-grid .animal-card {
+  grid-column: span 2;
+}
+
+.animal-grid .animal-card:nth-child(13) {
+  grid-column: 2 / span 2;
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .animal-grid {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+  .animal-grid .animal-card:nth-child(13) {
+    grid-column: auto/span 2;
+  }
+  .animal-grid .animal-card:nth-child(11) {
+    grid-column: 2 / span 2;
+  }
+}
+
+.animal-card {
+  background: #fffbe8;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.12);
+  color: #3a2410;
+  font-size: clamp(16px, 3.6vw, 26px);
+}
+
+.animal-card svg {
+  flex: 1;
+  width: 100%;
+  max-height: 78%;
+}
+
+.animal-card.bounce svg {
+  animation: bounce 0.6s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animal-card.bounce svg {
+    animation: none;
+  }
+}

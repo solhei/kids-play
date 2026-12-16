@@ -1,0 +1,422 @@
+/* エレベーター */
+
+#ev {
+  --cloud: light-dark(#fff, #33458a);
+  --hill: light-dark(#63c46b, #1f5a4a);
+  background: linear-gradient(
+    light-dark(#7fd3f7, #1b2a63),
+    light-dark(#d9f4ff, #4a5aa8) calc(100% - 120px),
+    #cfd7de calc(100% - 120px)
+  );
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+
+/* ---- 上の段（左上は もどるボタンの場所なので空けておく） ---- */
+
+.ev-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px 4px;
+}
+.ev-modes {
+  align-self: flex-end;
+  display: flex;
+  padding: 3px;
+  border-radius: 24px;
+  background: #ffffffb0;
+  color: #17324d;
+}
+.ev-modes button {
+  min-width: 52px;
+  height: 44px;
+  border-radius: 22px;
+  background: none;
+  font-size: 15px;
+}
+.ev-modes button[aria-pressed='true'] {
+  background: #17324d;
+  color: #fff;
+}
+.ev-stars {
+  display: flex;
+  gap: 2px;
+  min-height: 24px;
+}
+.ev-stars svg {
+  flex: 0 1 24px;
+  width: 24px;
+}
+
+.ev-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ---- ビル。寸法（--floor-height など）と動き（--car-floor, --door-open）は elevator.js が入れる ---- */
+
+.ev-world {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 38px 16px 12px;
+}
+.ev-landscape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ev-house {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  height: 100%;
+}
+.ev-roof {
+  position: absolute;
+  left: -7px;
+  right: -7px;
+  top: -12px;
+  height: 14px;
+  border-radius: 7px 7px 0 0;
+  background: #c8463c;
+  box-shadow: inset 0 -4px #9d332c;
+}
+.ev-machine {
+  position: absolute;
+  left: 5px;
+  top: -34px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px 6px 0 0;
+  background: #f3ead8;
+  box-shadow: inset -10px 0 #dccfb6;
+}
+.ev-machine i {
+  width: 16px;
+  height: 16px;
+  border: 4px dashed #5d6b78;
+  border-radius: 50%;
+  background: #fff;
+}
+.ev-building {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: solid #f3ead8;
+  border-width: 0 5px;
+  background: #fff;
+}
+
+.ev-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--floor) * var(--floor-height));
+  height: var(--floor-height);
+  border-bottom: 6px solid #8b6b52;
+}
+.ev-floor svg {
+  position: absolute;
+  right: 2%;
+  bottom: 0;
+  width: var(--scene-width);
+  height: calc(var(--scene-width) * 0.8);
+}
+.ev-floor b {
+  position: absolute;
+  top: 6px;
+  left: calc(var(--shaft-width) + 6px);
+  width: var(--plate-size);
+  height: var(--plate-size);
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font-size: calc(var(--plate-size) * 0.7);
+  line-height: 1;
+}
+
+.ev-shaft {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--shaft-width);
+  background: repeating-linear-gradient(to top, #232b35 0 6px, #0000 6px var(--floor-height)),
+    #3d4856;
+  box-shadow:
+    inset 7px 0 #2c3541,
+    inset -7px 0 #2c3541;
+}
+.ev-rope {
+  position: absolute;
+  top: 0;
+  left: calc(var(--shaft-width) / 2 - 2px);
+  width: 4px;
+  height: calc((var(--floor-count) - 1 - var(--car-floor)) * var(--floor-height) + 8px);
+  background: #aeb9c4;
+}
+
+/* かごは、奥のかべ・どうぶつ・手前のドア の順に重ねる */
+.ev-car {
+  position: absolute;
+  left: 7px;
+  bottom: 6px;
+  width: calc(var(--shaft-width) - 14px);
+  height: calc(var(--floor-height) - 9px);
+  overflow: hidden;
+  border-radius: 6px 6px 0 0;
+  transform: translateY(calc(var(--car-floor) * var(--floor-height) * -1));
+}
+.ev-car-back {
+  background: linear-gradient(#fff6cf 0 12%, #ffdf8e 12% 80%, #d99a4e 80%);
+}
+.ev-car-front {
+  z-index: 3;
+  border: 4px solid #ccd5dd;
+  border-top-width: 7px;
+  box-shadow: 0 2px #7f8c99;
+}
+.ev-car-front i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: #c9ecff2e;
+  border: 2px solid #dfe6ec;
+}
+.ev-car-front i:first-child {
+  left: 0;
+  border-right: 1px solid #ffffffa0;
+  transform: translateX(calc(var(--door-open) * -88%));
+}
+.ev-car-front i:last-child {
+  right: 0;
+  border-left: 1px solid #ffffffa0;
+  transform: translateX(calc(var(--door-open) * 88%));
+}
+
+/* ---- どうぶつ ---- */
+
+.ev-passenger {
+  position: absolute;
+  left: 0;
+  bottom: 6px;
+  z-index: 4;
+  width: var(--passenger-width);
+  height: var(--passenger-height);
+  will-change: transform;
+}
+.ev-passenger.in-car {
+  z-index: 2;
+}
+.ev-passenger > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 100%;
+}
+.ev-bubble {
+  position: absolute;
+  left: 92%;
+  top: -4%;
+  display: none;
+  place-items: center;
+  width: var(--bubble-size);
+  height: var(--bubble-size);
+  border: 3px solid;
+  border-radius: 50%;
+  background: #fff;
+  color: #17324d;
+  font-size: calc(var(--bubble-size) * 0.6);
+  line-height: 1;
+  animation: ev-bubble-float 1.2s infinite alternate ease-in-out;
+}
+.ev-passenger.calling .ev-bubble {
+  display: grid;
+}
+.ev-bubble::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid;
+  border-color: inherit;
+  border-radius: 50%;
+  background: inherit;
+}
+@keyframes ev-bubble-float {
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+/* ---- 操作ばん ---- */
+
+.ev-panel {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px 12px;
+  border-top: 4px solid #f7f9fa;
+  background: linear-gradient(100deg, #e3e8ec, #c3ccd4 55%, #dbe1e6);
+  box-shadow: 0 -4px 0 #94a1ad;
+  color: #17324d;
+}
+.ev-door-buttons {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 10px;
+}
+.ev-door-buttons button {
+  flex: 1;
+  max-width: 130px;
+  height: 48px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px #8996a2;
+  font-size: 15px;
+}
+.ev-door-buttons button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px #8996a2;
+}
+.ev-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 96px;
+  height: 48px;
+  border-radius: 10px;
+  background: #1a1112;
+  box-shadow: inset 0 3px #000;
+  color: #ff6a3c;
+  font-size: 32px;
+  line-height: 1;
+}
+.ev-display svg {
+  width: 22px;
+  opacity: 0.2;
+  transition: transform 0.2s;
+}
+.ev-display.up svg,
+.ev-display.down svg {
+  opacity: 1;
+}
+.ev-display.down svg {
+  transform: rotate(180deg);
+}
+
+/* 本物のエレベーターのように、下の段から 1, 2, 3… とならべる */
+.ev-buttons {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: center;
+  gap: 10px 8px;
+}
+.ev-buttons button {
+  display: grid;
+  place-items: center;
+  width: var(--button-size);
+  height: var(--button-size);
+  border: 5px solid var(--color);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 5px #7f8c99;
+  color: #17324d;
+  font-size: calc(var(--button-size) * 0.46);
+  line-height: 1;
+}
+.ev-buttons button:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px #7f8c99;
+}
+.ev-buttons button.lit {
+  background: var(--color);
+  box-shadow:
+    0 0 0 4px #fff,
+    0 0 18px 6px var(--color);
+  color: var(--text-color);
+}
+.ev-buttons button.hint {
+  animation: ev-hint 0.7s infinite alternate;
+}
+@keyframes ev-hint {
+  to {
+    transform: scale(1.12);
+  }
+}
+
+.ev-message {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  z-index: 10;
+  padding: 16px 24px;
+  border: 5px solid #fff;
+  border-radius: 28px;
+  background: #ffcf1a;
+  color: #17324d;
+  font-size: clamp(24px, 7vw, 40px);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.35s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.ev-message.on {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* ---- 広い画面では、操作ばんを右に置く（elevator.js の WIDE_SCREEN と同じ値） ---- */
+
+@media (min-width: 680px) {
+  .ev-main {
+    flex-direction: row;
+  }
+  .ev-panel {
+    width: 250px;
+    align-content: center;
+    gap: 22px;
+    border-top: 0;
+    border-left: 5px solid #f7f9fa;
+    box-shadow: -4px 0 #94a1ad;
+  }
+  .ev-door-buttons {
+    flex-wrap: wrap;
+  }
+  .ev-display {
+    order: -1;
+    flex-basis: 100%;
+    height: 84px;
+    font-size: 60px;
+  }
+  .ev-display svg {
+    width: 36px;
+  }
+  .ev-buttons {
+    gap: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ev-bubble,
+  .ev-buttons button.hint {
+    animation: none;
+  }
+  .ev-display svg,
+  .ev-message {
+    transition: none;
+  }
+}

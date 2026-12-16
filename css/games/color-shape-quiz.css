@@ -1,0 +1,19 @@
+/* いろ・かたち */
+
+#iro {
+  background: #ece3ff;
+  color: #3a2410;
+}
+
+.quiz-stars {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 22px);
+  right: calc(env(safe-area-inset-right, 0px) + 14px);
+  display: flex;
+  gap: 4px;
+}
+
+.quiz-stars svg {
+  width: clamp(26px, 6vw, 40px);
+  height: clamp(26px, 6vw, 40px);
+}
