@@ -1,15 +1,18 @@
-// ものを指でつかんで動かす操作（パズル・いろわけ で使う）
+// ものを指でつかんで動かす操作（パズル・いろわけ・おかいもの・おいしゃさん で使う）
 // 動かすものは area の中に position: absolute で置き、まんなかを left / top で指定しておく
+
+/** 指の動きがこれより小さければ、動かさずに「さわっただけ」とみなす（px） */
+const TAP_DISTANCE = 12;
 
 /**
  * @param {HTMLElement} area 動かせる範囲
  * @param {object} options
  * @param {string} options.selector つかめるもの
  * @param {(item: HTMLElement) => void} options.onPickUp
- * @param {(item: HTMLElement, event: PointerEvent) => void} options.onDrop
+ * @param {(item: HTMLElement, event: PointerEvent, isTap: boolean) => void} options.onDrop
  */
 export function enableDragging(area, { selector, onPickUp, onDrop }) {
-  let dragging = null; // { item, pointerId }
+  let dragging = null; // { item, pointerId, startX, startY }
 
   const isDragging = (event) => dragging?.pointerId === event.pointerId;
 
@@ -29,7 +32,12 @@ export function enableDragging(area, { selector, onPickUp, onDrop }) {
     } catch {
       // つかめなくても、area の上なら動かせる
     }
-    dragging = { item, pointerId: event.pointerId };
+    dragging = {
+      item,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+    };
     item.classList.add('drag');
     moveToPointer(event);
     onPickUp(item);
@@ -41,10 +49,11 @@ export function enableDragging(area, { selector, onPickUp, onDrop }) {
 
   const drop = (event) => {
     if (!isDragging(event)) return;
-    const { item } = dragging;
+    const { item, startX, startY } = dragging;
+    const isTap = Math.hypot(event.clientX - startX, event.clientY - startY) < TAP_DISTANCE;
     dragging = null;
     item.classList.remove('drag');
-    onDrop(item, event);
+    onDrop(item, event, isTap);
   };
   area.addEventListener('pointerup', drop);
   area.addEventListener('pointercancel', drop);

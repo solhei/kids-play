@@ -5,7 +5,7 @@
 // ・フォント：保存したものを優先し、うらで新しくする
 
 // ファイルを足したり消したりしたら、CORE を直して番号を上げる
-const CACHE = 'asobiba-v10';
+const CACHE = 'asobiba-v11';
 const CORE = [
   './',
   'index.html',
@@ -22,6 +22,7 @@ const CORE = [
   'css/games/color-shape-quiz.css',
   'css/games/color-sorting.css',
   'css/games/counting.css',
+  'css/games/doctor.css',
   'css/games/drawing.css',
   'css/games/elevator.css',
   'css/games/fireworks.css',
@@ -29,6 +30,7 @@ const CORE = [
   'css/games/hiragana.css',
   'css/games/peekaboo.css',
   'css/games/puzzle.css',
+  'css/games/shopping.css',
   'css/games/vehicles.css',
   'css/games/voice-quiz.css',
   'css/games/xylophone.css',
@@ -37,6 +39,7 @@ const CORE = [
   'css/screens/sticker-book.css',
   'js/assets/animals.js',
   'js/assets/fruits.js',
+  'js/assets/groceries.js',
   'js/assets/replay-button.js',
   'js/assets/shapes.js',
   'js/assets/vehicles.js',
@@ -59,6 +62,7 @@ const CORE = [
   'js/games/color-shape-quiz.js',
   'js/games/color-sorting.js',
   'js/games/counting.js',
+  'js/games/doctor.js',
   'js/games/drawing.js',
   'js/games/elevator/car.js',
   'js/games/elevator/elevator.js',
@@ -70,6 +74,7 @@ const CORE = [
   'js/games/index.js',
   'js/games/peekaboo.js',
   'js/games/puzzle.js',
+  'js/games/shopping.js',
   'js/games/vehicles.js',
   'js/games/voice-quiz.js',
   'js/games/xylophone.js',

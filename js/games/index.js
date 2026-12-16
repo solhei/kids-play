@@ -16,6 +16,7 @@ import { bubbles } from './bubbles.js';
 import { colorShapeQuiz } from './color-shape-quiz.js';
 import { colorSorting } from './color-sorting.js';
 import { counting } from './counting.js';
+import { doctor } from './doctor.js';
 import { drawing } from './drawing.js';
 import { elevator } from './elevator/elevator.js';
 import { fireworks } from './fireworks.js';
@@ -23,6 +24,7 @@ import { hideAndSeek } from './hide-and-seek.js';
 import { hiragana } from './hiragana.js';
 import { peekaboo } from './peekaboo.js';
 import { puzzle } from './puzzle.js';
+import { shopping } from './shopping.js';
 import { vehicles } from './vehicles.js';
 import { voiceQuiz } from './voice-quiz.js';
 import { xylophone } from './xylophone.js';
@@ -44,4 +46,6 @@ export const GAMES = [
   hideAndSeek,
   colorSorting,
   elevator,
+  shopping,
+  doctor,
 ];

@@ -1,0 +1,136 @@
+/* おいしゃさん */
+#doctor .question-text {
+  word-break: keep-all;
+}
+
+#doctor {
+  background: #dff3f1;
+  color: #1f3f5c;
+}
+.exam-room {
+  flex: 1;
+  position: relative;
+  container-type: size;
+}
+
+.patient {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 61%;
+  display: flex;
+  justify-content: center;
+}
+.patient > svg {
+  height: 100%;
+  max-width: 100%;
+  overflow: visible;
+}
+.patient.bounce > svg {
+  animation: bounce 0.6s ease;
+}
+.complaint {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
+  font-size: clamp(15px, 4.4vw, 24px);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.heartbeat {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: heartbeat 0.4s ease-in-out infinite alternate;
+}
+@keyframes heartbeat {
+  to {
+    transform: scale(1.14);
+  }
+}
+.germs {
+  animation: germs-float 0.7s ease-in-out infinite alternate;
+}
+@keyframes germs-float {
+  to {
+    transform: translateY(-8px);
+  }
+}
+
+/* ---- 道具。位置は doctor.js の toolPlace が決める ---- */
+.tool-tray {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36%;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: inset 0 0 0 5px #a8d5d1;
+}
+.tool {
+  --size: min(26cqw, 15.5cqh);
+  position: absolute;
+  z-index: 1;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 24%;
+  background: #eef7f6;
+  touch-action: none;
+  cursor: grab;
+  transform: translate(-50%, -50%);
+  transition:
+    left 0.3s ease,
+    top 0.3s ease;
+}
+.tool svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 9%;
+  overflow: visible;
+}
+.tool.next-tool {
+  background: #fff0a8;
+  box-shadow: 0 0 0 4px #ffc400;
+  animation: tool-hint 0.7s ease-in-out infinite alternate;
+}
+@keyframes tool-hint {
+  to {
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+}
+.tool.drag {
+  z-index: 3;
+  transition: none;
+  animation: none;
+  transform: translate(-50%, -50%) scale(1.15);
+}
+
+/* 横長の画面 */
+.exam-room.wide .patient {
+  height: 71%;
+}
+.exam-room.wide .tool-tray {
+  height: 27%;
+}
+.exam-room.wide .tool {
+  --size: min(13cqw, 22cqh);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .patient.bounce > svg,
+  .heartbeat,
+  .germs,
+  .tool.next-tool {
+    animation: none;
+  }
+  .tool {
+    transition: none;
+  }
+}
