@@ -1,0 +1,149 @@
+/* はたけ */
+#hatake {
+  background: #eef8d8;
+  color: #2f4a12;
+}
+/* 上が空、下が土。土の色は farm.js の はたけの絵（#a0693a）と合わせる */
+.field {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: linear-gradient(#bfe6ff 0 45%, #a0693a 45%);
+  container-type: size;
+  touch-action: none;
+}
+.field-sun {
+  position: absolute;
+  right: 3%;
+  top: 3%;
+  width: min(20cqw, 18cqh);
+  opacity: 0.35;
+  filter: grayscale(0.6);
+  transition:
+    opacity 0.6s,
+    filter 0.6s;
+}
+.field-sun svg {
+  display: block;
+  width: 100%;
+}
+.field.sunny .field-sun {
+  opacity: 1;
+  filter: none;
+}
+.field.sunny .sun-rays {
+  transform-box: view-box;
+  transform-origin: 50px 50px;
+  animation: sun-spin 6s linear infinite;
+}
+
+/* 土のもりあがり（絵の上から 60% のところ）が、はたけの 74% の高さにくるように置く */
+.plot {
+  --height: min(40cqw, 60cqh);
+  position: absolute;
+  top: calc(74% - var(--height) * 0.6);
+  height: var(--height);
+  aspect-ratio: 100 / 140;
+  transform: translateX(-50%);
+  touch-action: none;
+}
+.plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plot.bounce svg {
+  animation: bounce 0.5s ease;
+}
+.plot.tug svg {
+  animation: plot-tug 0.35s ease;
+  transform-origin: 50% 60%;
+}
+@keyframes plot-tug {
+  30% {
+    transform: rotate(-6deg) translateY(-3%);
+  }
+  70% {
+    transform: rotate(6deg) translateY(-3%);
+  }
+}
+
+.plot .seed,
+.plot .sprout,
+.plot .vegetable {
+  display: none;
+}
+.plot.seeded:not(.sprouted) .seed,
+.plot.sprouted:not(.grown) .sprout,
+.plot.grown .vegetable {
+  display: inline;
+}
+.plot.watered .mound {
+  fill: #6e4320;
+}
+.plot.grown .vegetable {
+  transform-box: view-box;
+  transform-origin: 50px 84px;
+  animation: grow-up 0.8s ease-out;
+  transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.plot.pulled .vegetable {
+  transform: translateY(-56px);
+}
+@keyframes grow-up {
+  from {
+    transform: scale(0.3);
+  }
+}
+
+/* 指についてくる じょうろ。注ぎ口が指の位置にくるようにずらす */
+.watering-can {
+  position: absolute;
+  z-index: 2;
+  left: 70%;
+  top: 30%;
+  width: min(30cqw, 28cqh);
+  pointer-events: none;
+  transform: translate(-6%, -25%);
+  transform-origin: 6% 25%;
+}
+.watering-can svg {
+  display: block;
+  width: 100%;
+}
+.field:not(.watering) .watering-can {
+  display: none;
+}
+.watering-can.active {
+  transform: translate(-6%, -25%) rotate(-14deg);
+}
+.water-drop {
+  position: absolute;
+  z-index: 1;
+  width: 10px;
+  height: 14px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: #56b4f5;
+  pointer-events: none;
+  animation: water-fall 0.6s ease-in forwards;
+}
+@keyframes water-fall {
+  to {
+    transform: translateY(120px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plot.bounce svg,
+  .plot.tug svg,
+  .plot.grown .vegetable,
+  .field.sunny .sun-rays {
+    animation: none;
+  }
+  .water-drop {
+    animation-duration: 0.01s;
+  }
+}

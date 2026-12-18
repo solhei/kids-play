@@ -164,6 +164,20 @@
   }
 }
 
+/* きらきら光る（はみがき・おそうじ） */
+@keyframes twinkle {
+  to {
+    opacity: 0.3;
+  }
+}
+
+/* おひさまの光を回す（おせんたく・はたけ） */
+@keyframes sun-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .choice.correct,
   .choice.wrong {

@@ -1,0 +1,113 @@
+/* ゆうびんやさん */
+#yubin {
+  background: #fff0f0;
+  color: #5a1a1a;
+}
+/* 上が空とおうち、下が道。位置は post.js の HOUSE_PLACES などと合わせる */
+.town {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background:
+    linear-gradient(90deg, #fff 0 50%, #0000 50%) 0 66% / 40px 6px repeat-x,
+    linear-gradient(#bfe6ff 0 52%, #9fdc8a 52% 60%, #8d99a6 60%);
+  container-type: size;
+  touch-action: none;
+}
+
+.house {
+  position: absolute;
+  top: 6%;
+  width: min(30cqw, 40cqh);
+  aspect-ratio: 120 / 150;
+  transform: translateX(-50%);
+}
+.house > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.house.shake > svg {
+  animation: wrong-shake 0.4s ease;
+}
+.resident {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 56%;
+  aspect-ratio: 1;
+  transform: translate(-50%, 0) scale(0);
+  transform-origin: 50% 100%;
+  transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.resident svg {
+  width: 100%;
+  height: 100%;
+}
+.house.open .resident {
+  transform: translate(-50%, 0) scale(1);
+}
+.house.open .door {
+  opacity: 0.25;
+}
+
+.mailbag {
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  width: min(44cqw, 34cqh);
+  transform: translateX(-50%);
+}
+.mailbag svg {
+  display: block;
+  width: 100%;
+}
+.parcel {
+  position: absolute;
+  z-index: 2;
+  width: min(26cqw, 24cqh);
+  aspect-ratio: 1;
+  touch-action: none;
+  cursor: grab;
+  transform: translate(-50%, -50%);
+  transition:
+    left 0.5s ease,
+    top 0.5s ease,
+    transform 0.5s ease,
+    opacity 0.3s ease 0.4s;
+  animation: parcel-hint 0.8s ease-in-out infinite alternate;
+}
+@keyframes parcel-hint {
+  to {
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+}
+.parcel svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.parcel.drag {
+  z-index: 3;
+  transition: none;
+  animation: none;
+  transform: translate(-50%, -50%) scale(1.15);
+}
+.parcel.sent {
+  pointer-events: none;
+  animation: none;
+  transform: translate(-50%, -50%) scale(0.3);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .house.shake > svg,
+  .parcel {
+    animation: none;
+  }
+  .parcel,
+  .resident {
+    transition: none;
+  }
+}

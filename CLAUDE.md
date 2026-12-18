@@ -45,6 +45,15 @@ export const bath = {
 - タイマーは `setTimeout` ではなく `core/timers.js` の `later` を使う（画面を離れたときにまとめて止まるため）
 - クリア時のごほうびは `giveSticker()`、演出は `popConfettiAt` / `playSuccess`
 - 入力は Pointer Events（マルチタッチ前提）
+- 動かす操作は `core/drag.js` の `enableDragging`、こする操作は `core/rub.js` の `enableRubbing`。どちらも「さわるだけでも進める」ようにする（ドラッグできない小さい子のため）
+- 同じ範囲でこすりとドラッグの両方を使うときは、`rubbing.setEnabled(false)` で切りかえる（両方が pointer capture を取り合うため）
+- 位置を `transform: translate(-50%, -50%)` で中央合わせしている要素に、`next-pulse` や `bounce` のような transform のアニメーションを直接かけない（中央合わせが消える）。中の svg にかけるか、translate を含めた keyframes を作る
+
+## 動作確認
+
+- 一時的なテストページ（例: `_test.html`）で `index.html` を iframe に読み込み、PointerEvent を送ってゲームを最後まで進めると、エラーと進行を確かめられる。Edge の headless（`msedge --headless=new --virtual-time-budget=... --dump-dom` / `--screenshot`）で動く
+- headless のスクリーンショットは CSS のアニメーション・transition が途中のまま写ることがある（virtual time が先に進むため）
+- テストページはコミットしない
 
 ## あそびを足す・ファイルを増減するとき（忘れやすい）
 

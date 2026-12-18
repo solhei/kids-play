@@ -3,8 +3,14 @@
 /** CSSアニメーションを最初から再生し直す */
 export function restartAnimation(element, className) {
   element.classList.remove(className);
-  void element.offsetWidth; // レイアウトを計算させて、クラスを外したことを反映する
+  void element.getBoundingClientRect(); // レイアウトを計算させて、クラスを外したことを反映する（SVG の要素でも効く）
   element.classList.add(className);
+}
+
+/** 指（event の位置）が element の上にあるか */
+export function isPointerOver(element, { clientX, clientY }) {
+  const rect = element.getBoundingClientRect();
+  return clientX > rect.left && clientX < rect.right && clientY > rect.top && clientY < rect.bottom;
 }
 
 /** 長押しで動くボタンにする。押している間は hold クラスがつく */
