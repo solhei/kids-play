@@ -1,0 +1,65 @@
+# こどものあそびば（kids-play）
+
+1〜3さい向けのタッチあそび PWA。GitHub Pages で公開: https://solhei.github.io/kids-play/
+（main に push するとそのまま公開される）
+
+## 技術構成
+
+- 素の HTML / CSS / JavaScript（ES Modules）。**ビルド・npm・ライブラリなし**。追加しないこと
+- 画像はすべてインライン SVG、効果音は Web Audio で合成（`js/core/audio.js` の `tone` / `playSuccess`）、声はブラウザの音声合成（`speak`）
+- 外部リソースは Google Fonts（M PLUS Rounded 1c）だけ
+- 設定・シールは localStorage（`js/core/storage.js` / `settings.js` / `stickers.js`）
+
+## 手元で動かす
+
+ES Modules なので `index.html` を直接開いても動かない。この PC には本物の Python / Node がないので、付属の PowerShell サーバーを使う:
+
+```
+powershell -ExecutionPolicy Bypass -File serve.ps1        # http://localhost:8000/
+```
+
+Python がある環境なら `python3 -m http.server 8000` でもよい。
+Service Worker がキャッシュするので、動作確認でおかしいときは DevTools > Application で SW を unregister する。
+
+## ディレクトリ
+
+- `js/main.js` 入り口。`js/games/index.js` の `GAMES` + シールちょうをホームにならべる
+- `js/games/` 1あそび1ファイル（大きいものはフォルダ。例: `elevator/`）
+- `js/screens/` ホーム・おとなメニュー・シールちょう
+- `js/core/` 共通処理（navigation, audio, effects, drag, timers, random, stickers, settings…）
+- `js/assets/` 共通の絵データ（どうぶつ、のりもの、くだもの、品物、形）
+- `css/` は `js/` と同じ分け方
+
+## あそびの形（`js/games/index.js` のコメントが正）
+
+```js
+export const bath = {
+  id: 'ofuro',        // 設定の保存キーにもなるので、あとから変えない
+  title: 'おふろ', color: 'var(--aqua)', icon: `<svg …>`, padded: true,
+  mount(section) {},  // 初回だけ。中身を作る
+  enter() {},         // 開くたび（省略可）
+  leave() {},         // 閉じるたび（省略可）
+};
+```
+
+- タイマーは `setTimeout` ではなく `core/timers.js` の `later` を使う（画面を離れたときにまとめて止まるため）
+- クリア時のごほうびは `giveSticker()`、演出は `popConfettiAt` / `playSuccess`
+- 入力は Pointer Events（マルチタッチ前提）
+
+## あそびを足す・ファイルを増減するとき（忘れやすい）
+
+1. `js/games/<name>.js` を作り、`js/games/index.js` の `GAMES` に足す
+2. CSS は `css/games/<name>.css` を作り、`index.html` に `<link>` を足す
+3. **`sw.js` の `CORE` にファイルを足し、`CACHE` の番号（`asobiba-vN`）を上げる**。忘れるとオフラインで壊れる／更新が届かない
+4. `README.md` のあそび一覧・数、`index.html` の `claude:search` メタの説明・数も更新する
+
+## 書き方の決まり
+
+- コメントは日本語。子どもや保護者向けの文言は**ひらがな中心**で、短く、分かち書き（例: `ごしごし してね`）
+- 対象は文字が読めない幼児: 大きなタッチ領域、音と声で反応、失敗しても叱らない
+- 「もどる」「おとなメニュー」は1秒長押し（子どもの誤操作防止）。この仕組みを壊さない
+- 変数名・関数名は英語で意味が分かる名前に。マジックナンバーは名前つき定数にしてコメントを添える
+
+## コミット
+
+- コミットメッセージは英語、命令形（既存の履歴に合わせる。例: `Add shopping and doctor games`）
