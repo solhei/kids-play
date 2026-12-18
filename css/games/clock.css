@@ -1,0 +1,104 @@
+/* とけい */
+#tokei {
+  background: #fff6e6;
+  color: #6b3a00;
+}
+.clock-area {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  container-type: size;
+}
+.routine-card {
+  flex: none;
+  height: 24cqh;
+  aspect-ratio: 1.6;
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4%;
+  padding: 3%;
+  font-size: min(6cqh, 7cqw);
+}
+.routine-card svg {
+  height: 100%;
+  aspect-ratio: 1;
+}
+.routine-card.hop {
+  animation: bounce 0.5s ease;
+}
+.clock {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: 1;
+  max-width: 100%;
+  touch-action: none;
+}
+.clock svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+@media (min-aspect-ratio: 1/1) {
+  .clock-area {
+    flex-direction: row;
+  }
+  .routine-card {
+    height: auto;
+    width: 34cqw;
+    aspect-ratio: 1;
+    flex-direction: column;
+  }
+  .routine-card svg {
+    height: auto;
+    width: 70%;
+  }
+  .clock {
+    flex: none;
+    height: 100%;
+  }
+}
+
+.clock-number text {
+  fill: #2b3442;
+  font-weight: bold;
+}
+.clock-number circle {
+  transition: fill 0.3s;
+}
+.clock-number.hint circle {
+  fill: #ffe680;
+  animation: twinkle 0.5s ease-in-out infinite alternate;
+}
+.clock-number.correct circle {
+  fill: #b8f0c8;
+}
+.hour-hand,
+.minute-hand {
+  transform-box: view-box;
+  transform-origin: 150px 150px;
+}
+.hour-hand {
+  transition: transform 0.25s ease;
+  cursor: grab;
+}
+.turning .hour-hand {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hour-hand {
+    transition: none;
+  }
+  .routine-card.hop,
+  .clock-number.hint circle {
+    animation: none;
+  }
+}

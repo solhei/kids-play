@@ -1,0 +1,65 @@
+/* おおきい・ちいさい */
+#ookii {
+  background: #eafaf0;
+  color: #145c34;
+}
+.size-area {
+  flex: 1;
+  position: relative;
+  border-radius: 24px;
+  background: linear-gradient(#ffffff 0 52%, #d6f2df 52%);
+  container-type: size;
+  touch-action: none;
+}
+/* いちばん おおきいものの はば。--scale で ちいさくする */
+.size-item,
+.size-slot {
+  --full: min(30cqw, 36cqh);
+  position: absolute;
+  width: calc(var(--full) * var(--scale));
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+.size-slot {
+  top: 74%;
+  border: 4px dashed #8fd1a7;
+  border-radius: 50%;
+}
+.size-slot.filled {
+  border-color: transparent;
+}
+.size-item:not(.drag) {
+  transition: left 0.3s, top 0.3s;
+}
+.size-item.drag {
+  z-index: 2;
+}
+.size-item svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.size-item svg.wrong {
+  animation: wrong-shake 0.4s ease;
+}
+.size-arrow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 49%;
+  text-align: center;
+  font-size: min(5cqw, 5cqh);
+  color: #3a9a5e;
+}
+.size-arrow span {
+  margin: 0 0.4em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .size-item:not(.drag) {
+    transition: none;
+  }
+  .size-item svg.wrong {
+    animation: none;
+  }
+}

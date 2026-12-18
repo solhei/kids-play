@@ -164,7 +164,77 @@
   }
 }
 
-/* きらきら光る（はみがき・おそうじ） */
+/* 次にさわるものを光らせる（js/core/sequence.js）。
+   transform を使うと、位置を transform で決めている要素がずれるので、filter で光らせる */
+.tap-hint {
+  animation: tap-hint 0.7s ease-in-out infinite alternate;
+  cursor: pointer;
+}
+@keyframes tap-hint {
+  from {
+    filter: drop-shadow(0 0 0 #ffd21f);
+  }
+  to {
+    filter: drop-shadow(0 0 6px #ffd21f) drop-shadow(0 0 4px #ffd21f) brightness(1.08);
+  }
+}
+
+/* えらぶクイズ（js/core/choice-quiz.js）。上がお題、下に えらぶものを1列にならべる */
+.quiz-prompt {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.quiz-prompt svg {
+  height: 100%;
+  max-width: 100%;
+  overflow: visible;
+}
+.quiz-choices {
+  flex: none;
+  height: min(34vh, 30vw);
+  grid-template-columns: repeat(var(--count, 3), minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+}
+@media (min-aspect-ratio: 3/2) {
+  .quiz-choices {
+    grid-template-columns: repeat(var(--count, 3), minmax(0, 1fr));
+  }
+}
+
+/* ばいきん（js/assets/germ.js）。ゆれて、こすると ちぢんで消える（はみがき・てあらい） */
+.germ {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: germ-wiggle 0.6s ease-in-out infinite alternate;
+}
+.germ.hit {
+  animation: germ-hit 0.25s ease;
+}
+.germ.rubbed {
+  animation: germ-away 0.4s ease forwards;
+}
+@keyframes germ-wiggle {
+  to {
+    transform: rotate(14deg) translateY(-3px);
+  }
+}
+@keyframes germ-hit {
+  50% {
+    transform: scale(0.8) rotate(-20deg);
+  }
+}
+@keyframes germ-away {
+  to {
+    transform: scale(0) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+/* きらきら光る（はみがき・おそうじ・てあらい） */
 @keyframes twinkle {
   to {
     opacity: 0.3;
@@ -179,6 +249,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tap-hint {
+    animation: none;
+    filter: drop-shadow(0 0 5px #ffd21f);
+  }
+  .germ,
+  .germ.hit {
+    animation: none;
+  }
   .choice.correct,
   .choice.wrong {
     animation: none;

@@ -1,0 +1,119 @@
+/* とこやさん */
+#tokoya {
+  background: #e8f4fb;
+  color: #1f3f5c;
+}
+.barber-shop {
+  flex: 1;
+  position: relative;
+  border-radius: 24px;
+  background:
+    repeating-linear-gradient(135deg, #ffffff 0 22px, #f1f6fb 22px 44px);
+  container-type: size;
+  touch-action: none;
+  overflow: hidden;
+}
+/* うしろの おおきな かがみ */
+.barber-mirror-frame {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  width: min(76cqw, 62cqh);
+  height: 80%;
+  transform: translateX(-50%);
+  border-radius: 40% 40% 24px 24px;
+  background: linear-gradient(135deg, #e3f5ff, #cfe8f7);
+  border: 10px solid #c98a55;
+}
+.customer {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 92%;
+  aspect-ratio: 240 / 360;
+  max-width: 96%;
+  transform: translateX(-50%);
+}
+.customer svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.customer svg.bounce {
+  animation: bounce 0.6s ease;
+}
+
+.strand {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform 0.25s ease;
+}
+.strand.cut {
+  transform: scaleY(0.35);
+}
+.customer .foam,
+.customer .drops,
+.customer .sparkle {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.zone.foamy .foam,
+.zone.wet .drops,
+.customer.done .sparkle {
+  opacity: 1;
+}
+.customer.done .sparkle {
+  animation: twinkle 0.5s ease-in-out infinite alternate;
+}
+
+/* 指について動く道具。さわっていないときは 右下で まっている */
+.barber-tool {
+  position: absolute;
+  left: 84%;
+  top: 78%;
+  width: min(24cqw, 18cqh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+}
+.barber-tool.active {
+  transform: translate(-30%, -70%);
+}
+.barber-tool svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hand-mirror {
+  position: absolute;
+  right: 4%;
+  bottom: 6%;
+  width: min(26cqw, 22cqh);
+  aspect-ratio: 100 / 140;
+  z-index: 3;
+}
+.hand-mirror svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: tap-hint 0.7s ease-in-out infinite alternate;
+}
+.hand-mirror.appear svg {
+  animation: bounce 0.6s ease, tap-hint 0.7s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strand {
+    transition: none;
+  }
+  .customer svg.bounce,
+  .customer.done .sparkle,
+  .hand-mirror svg,
+  .hand-mirror.appear svg {
+    animation: none;
+  }
+}

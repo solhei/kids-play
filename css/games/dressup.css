@@ -1,0 +1,125 @@
+/* おきがえ */
+#kigae {
+  background: #fff3ea;
+  color: #6b3a1f;
+}
+.dress-room {
+  flex: 1;
+  position: relative;
+  border-radius: 24px;
+  container-type: size;
+  touch-action: none;
+  background: #ffe3cf;
+}
+.dress-room[data-weather='sunny'] {
+  background: linear-gradient(#bfe8ff, #fff6d8);
+}
+.dress-room[data-weather='rainy'] {
+  background: linear-gradient(#b8c4d0, #e6edf3);
+}
+.dress-room[data-weather='snowy'] {
+  background: linear-gradient(#dfe9f7, #ffffff);
+}
+
+.weather-card {
+  position: absolute;
+  left: 3%;
+  top: 3%;
+  width: min(22cqw, 20cqh);
+  height: min(22cqw, 20cqh);
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  padding: 6%;
+  font-size: min(5cqw, 4.5cqh);
+  white-space: nowrap;
+}
+.weather-card svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* たて長：上に どうぶつ、下に たんす */
+.dress-figure {
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  top: 2%;
+  height: 58%;
+}
+.dress-figure svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dress-figure.bounce svg {
+  animation: bounce 0.6s ease;
+}
+.wardrobe {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  top: 61%;
+  bottom: 2%;
+  border-radius: 20px;
+  background: #c98a55;
+  box-shadow: inset 0 0 0 8px #a86c3c;
+}
+
+/* よこ長：左に どうぶつ、右に たんす（dressup.js の itemPlace と合わせる） */
+.dress-room.wide .dress-figure {
+  left: 20%;
+  right: 46%;
+  top: 2%;
+  height: 96%;
+}
+.dress-room.wide .wardrobe {
+  left: 56%;
+  right: 2%;
+  top: 4%;
+  bottom: 4%;
+}
+
+.dress-item {
+  position: absolute;
+  width: min(26cqw, 15cqh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 18px;
+  padding: 2%;
+  transition: opacity 0.3s;
+}
+.dress-room.wide .dress-item {
+  width: min(19cqw, 26cqh);
+}
+.dress-item:not(.drag) {
+  transition: left 0.3s, top 0.3s, opacity 0.3s;
+}
+.dress-item.drag {
+  z-index: 2;
+  background: transparent;
+}
+.dress-item.worn {
+  opacity: 0;
+  pointer-events: none;
+}
+.dress-item svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.dress-item svg.wrong {
+  animation: wrong-shake 0.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dress-figure.bounce svg,
+  .dress-item svg.wrong {
+    animation: none;
+  }
+}

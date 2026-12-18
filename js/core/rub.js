@@ -14,11 +14,12 @@ const RUB_DISTANCE = 16;
  * @param {(target: Element, rubs: number, event: PointerEvent) => void} [options.onRub] 1回こすったとき
  * @param {(target: Element, event: PointerEvent) => void} [options.onDone] こすり終わったとき
  * @param {(event: PointerEvent) => void} [options.onStroke] 指が動いたとき（何もこすっていなくても）。音を出すのに使う
+ * @param {() => void} [options.onEnd] 指が全部はなれたとき
  * @param {HTMLElement} [options.cursor] 指についてくる道具（歯ブラシなど）。area の中に position: absolute で置く
  */
 export function enableRubbing(
   area,
-  { selector, rubsNeeded = 6, margin = 0.25, onRub, onDone, onStroke, cursor },
+  { selector, rubsNeeded = 6, margin = 0.25, onRub, onDone, onStroke, onEnd, cursor },
 ) {
   const lastPoints = new Map(); // pointerId → 前に数えたときの指の位置
   let enabled = true;
@@ -68,8 +69,9 @@ export function enableRubbing(
   });
 
   const end = (event) => {
-    lastPoints.delete(event.pointerId);
-    if (lastPoints.size === 0) cursor?.classList.remove('active');
+    if (!lastPoints.delete(event.pointerId) || lastPoints.size > 0) return;
+    cursor?.classList.remove('active');
+    onEnd?.();
   };
   area.addEventListener('pointerup', end);
   area.addEventListener('pointercancel', end);
@@ -78,9 +80,10 @@ export function enableRubbing(
     /** false にすると、こするのをやめて、ほかの操作（ドラッグなど）にゆずる */
     setEnabled(value) {
       enabled = value;
-      if (!value) {
+      if (!value && lastPoints.size > 0) {
         lastPoints.clear();
         cursor?.classList.remove('active');
+        onEnd?.();
       }
     },
   };

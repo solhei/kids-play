@@ -1,5 +1,6 @@
 // はみがき：どうぶつの歯の ばいきんを、歯ブラシで ごしごし やっつける。ぶくぶく ぺー でおわり
 import { ROUND_FACE_ANIMALS, animalSvg, findAnimal } from '../assets/animals.js';
+import { placedGerm } from '../assets/germ.js';
 import { REPLAY_BUTTON } from '../assets/replay-button.js';
 import { noise, playSuccess, playTap, speak, tone } from '../core/audio.js';
 import { isPointerOver, restartAnimation } from '../core/dom.js';
@@ -33,13 +34,7 @@ const toothPlaces = (isUpper) =>
 
 const TEETH = [...toothPlaces(true), ...toothPlaces(false)];
 
-const germ = ({ centerX, centerY }) => `
-  <g class="germ"><g transform="translate(${centerX} ${centerY})">
-    <path d="M0 -17 V17 M-17 0 H17 M-12 -12 L12 12 M12 -12 L-12 12" stroke="#5c2d91" stroke-width="4" stroke-linecap="round"/>
-    <circle r="11" fill="#9a5cf6"/>
-    <circle cx="-4" cy="-2" r="2.6" fill="#fff"/><circle cx="4" cy="-2" r="2.6" fill="#fff"/>
-    <path d="M-4 5 Q0 2 4 5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
-  </g></g>`;
+const germ = ({ centerX, centerY }) => placedGerm(centerX, centerY);
 
 const sparkle = ({ centerX, centerY }) => `
   <path transform="translate(${centerX + 6} ${centerY - 8})" d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3Z" fill="#fff8b0"/>`;

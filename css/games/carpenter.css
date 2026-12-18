@@ -1,0 +1,148 @@
+/* だいくさん */
+#daiku {
+  background: #fff4e6;
+  color: #5a3a22;
+}
+.workshop {
+  flex: 1;
+  position: relative;
+  border-radius: 24px;
+  background:
+    repeating-linear-gradient(90deg, #f6dcb4 0 60px, #f1d3a6 60px 62px);
+  container-type: size;
+  touch-action: none;
+  overflow: hidden;
+}
+.work-scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* のこぎり。こするほど はしが かたむき、きれたら おちる */
+.board-end {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  transform: rotate(calc(var(--cut, 0) * 6deg));
+  transition: transform 0.2s;
+}
+.saw-board.cut .board-end {
+  animation: board-fall 1s ease-in forwards;
+}
+@keyframes board-fall {
+  to {
+    transform: translate(30px, 160px) rotate(70deg);
+    opacity: 0;
+  }
+}
+.saw-board.cut .saw-line {
+  opacity: 0;
+}
+.work-scene .saw-line,
+.work-scene .nail:not(.rubbed),
+.work-scene .paint-zone:not(.rubbed) {
+  animation: tap-hint 0.7s ease-in-out infinite alternate;
+}
+
+.birdhouse {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.birdhouse.appear {
+  animation: bounce 0.6s ease;
+}
+
+/* くぎ。--sink（0〜1）だけ うちこまれる。18px は carpenter.js の NAIL_HEIGHT */
+.nail-head {
+  transform: translateY(calc(var(--sink, 0) * 18px));
+  transition: transform 0.12s;
+}
+.nail-shaft {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scaleY(calc(1 - var(--sink, 0)));
+  transition: transform 0.12s;
+}
+.paint-zone {
+  opacity: calc(var(--paint, 1) * 0.9);
+  transition: opacity 0.2s;
+}
+
+.bird {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.done .bird {
+  animation: bird-in 0.8s 1.2s ease-out forwards;
+}
+@keyframes bird-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-120px) scale(0.6);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 指について動く道具。さわっていないときは 右下で まっている */
+.work-tool {
+  position: absolute;
+  left: 86%;
+  top: 84%;
+  width: min(24cqw, 22cqh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+}
+.work-tool.active {
+  transform: translate(-30%, -70%);
+}
+.work-tool svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.hammer-swing {
+  transform-box: view-box;
+  transform-origin: 52% 96%;
+}
+.work-tool.swing .hammer-swing {
+  animation: hammer-swing 0.2s ease;
+}
+@keyframes hammer-swing {
+  50% {
+    transform: rotate(-35deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-end,
+  .nail-head,
+  .nail-shaft,
+  .paint-zone {
+    transition: none;
+  }
+  .work-scene .saw-line,
+  .work-scene .nail:not(.rubbed),
+  .work-scene .paint-zone:not(.rubbed),
+  .birdhouse.appear,
+  .work-tool.swing .hammer-swing {
+    animation: none;
+  }
+  .saw-board.cut .board-end {
+    animation-duration: 0.01s;
+  }
+  .done .bird {
+    animation-duration: 0.01s;
+  }
+}

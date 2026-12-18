@@ -27,7 +27,7 @@ Service Worker がキャッシュするので、動作確認でおかしいと�
 - `js/games/` 1あそび1ファイル（大きいものはフォルダ。例: `elevator/`）
 - `js/screens/` ホーム・おとなメニュー・シールちょう
 - `js/core/` 共通処理（navigation, audio, effects, drag, timers, random, stickers, settings…）
-- `js/assets/` 共通の絵データ（どうぶつ、のりもの、くだもの、品物、形）
+- `js/assets/` 共通の絵データ（どうぶつ、どうぶつの からだ `bodies.js`、のりもの、くだもの、品物、形、おひさま、ばいきん `germ.js`）
 - `css/` は `js/` と同じ分け方
 
 ## あそびの形（`js/games/index.js` のコメントが正）
@@ -46,6 +46,8 @@ export const bath = {
 - クリア時のごほうびは `giveSticker()`、演出は `popConfettiAt` / `playSuccess`
 - 入力は Pointer Events（マルチタッチ前提）
 - 動かす操作は `core/drag.js` の `enableDragging`、こする操作は `core/rub.js` の `enableRubbing`。どちらも「さわるだけでも進める」ようにする（ドラッグできない小さい子のため）
+- 「つぎは これを さわって」と順番に進むあそびは `core/sequence.js` の `createSequence`（さわる所を `tap-hint` で光らせる）、3択などのクイズは `core/choice-quiz.js` の `createChoiceQuiz` を使う
+- 道具をかえながら こするあそび（とこやさん・だいくさん）は、`enableRubbing` を道具ごとに作り、`setEnabled` で1つだけ有効にする
 - 同じ範囲でこすりとドラッグの両方を使うときは、`rubbing.setEnabled(false)` で切りかえる（両方が pointer capture を取り合うため）
 - 位置を `transform: translate(-50%, -50%)` で中央合わせしている要素に、`next-pulse` や `bounce` のような transform のアニメーションを直接かけない（中央合わせが消える）。中の svg にかけるか、translate を含めた keyframes を作る
 
@@ -53,6 +55,7 @@ export const bath = {
 
 - 一時的なテストページ（例: `_test.html`）で `index.html` を iframe に読み込み、PointerEvent を送ってゲームを最後まで進めると、エラーと進行を確かめられる。Edge の headless（`msedge --headless=new --virtual-time-budget=... --dump-dom` / `--screenshot`）で動く
 - headless のスクリーンショットは CSS のアニメーション・transition が途中のまま写ることがある（virtual time が先に進むため）
+- headless の virtual time では `requestAnimationFrame` が進まない。`createAnimationLoop` を使うあそび（バス・エレベーターなど）は、テストページで `iframe` の `requestAnimationFrame` を `setTimeout` に置きかえて確かめる
 - テストページはコミットしない
 
 ## あそびを足す・ファイルを増減するとき（忘れやすい）

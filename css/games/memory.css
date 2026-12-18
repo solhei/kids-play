@@ -1,0 +1,69 @@
+/* しんけいすいじゃく */
+#memory {
+  background: #f3ecff;
+  color: #4a2a8a;
+}
+.memory-board {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 2), var(--card-width, 120px));
+  justify-content: center;
+  align-content: center;
+  gap: 12px; /* memory.js の CARD_GAP と合わせる */
+}
+.memory-card {
+  aspect-ratio: 4 / 5;
+  perspective: 800px;
+  padding: 0;
+  background: none;
+}
+.memory-card.hop {
+  animation: bounce 0.5s ease;
+}
+.card-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.35s ease;
+}
+.memory-card.open .card-inner {
+  transform: rotateY(180deg);
+}
+.card-back,
+.card-front {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15);
+}
+.card-back {
+  background: repeating-linear-gradient(45deg, #9a5cf6 0 14px, #8a4ce6 14px 28px);
+}
+.card-front {
+  background: #fff;
+  transform: rotateY(180deg);
+  padding: 10%;
+}
+.matched .card-front {
+  background: #fff6c2;
+}
+.card-back svg,
+.card-front svg {
+  width: 100%;
+  height: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-inner {
+    transition: none;
+  }
+  .memory-card.hop {
+    animation: none;
+  }
+}

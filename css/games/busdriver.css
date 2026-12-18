@@ -1,0 +1,175 @@
+/* バスのうんてんしゅ */
+#bus {
+  background: #fff4e0;
+  color: #6b3a00;
+}
+.bus-road {
+  flex: 1;
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  container-type: size;
+  background: linear-gradient(#bfe8ff 0 66%, #6f7b88 66% 90%, #9fd17a 90%);
+}
+/* うしろの けしき。js が background-position-x を うごかす */
+.bus-scenery {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 22%;
+  height: 45%;
+  background-image:
+    radial-gradient(circle at 50% 40%, #5cc46a 0 30%, #0000 31%),
+    linear-gradient(90deg, #0000 47%, #8a5a3c 47% 53%, #0000 53%),
+    linear-gradient(#0000 0 30%, #ffd1a6 30% 100%);
+  background-size:
+    46cqh 100%,
+    46cqh 100%,
+    92cqh 100%;
+  background-position-y: 0, 0, 0;
+  background-repeat: repeat-x;
+}
+.bus-road::after {
+  /* どうろの しろい せん */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 78%;
+  height: 2%;
+  background: repeating-linear-gradient(90deg, #fff 0 40px, #0000 40px 80px);
+}
+
+.bus-stop {
+  position: absolute;
+  z-index: 1;
+  bottom: 31%;
+  height: 46%;
+  width: 18cqh;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.bus-stop > svg {
+  flex: 1;
+  min-height: 0;
+  width: 60%;
+}
+.stop-name {
+  position: absolute;
+  top: -2%;
+  white-space: nowrap;
+  font-size: min(6cqh, 5cqw);
+  background: #fff;
+  border-radius: 10px;
+  padding: 0 8px;
+  transform: translateY(-100%);
+}
+.stop-waiting {
+  position: absolute;
+  left: 70%;
+  bottom: 0;
+  display: flex;
+  gap: 2px;
+}
+.stop-waiting svg {
+  width: 13cqh;
+  height: 13cqh;
+}
+
+/* バス。バスていは バスの まえで とまる（busdriver.js の STOP_AHEAD） */
+.bus {
+  position: absolute;
+  z-index: 1;
+  left: 6%;
+  width: 60%;
+  bottom: 8%;
+  max-height: 60%;
+  aspect-ratio: 242 / 140;
+}
+.bus svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.moving .bus svg {
+  animation: bus-rumble 0.25s linear infinite alternate;
+}
+@keyframes bus-rumble {
+  to {
+    transform: translateY(-1.5%);
+  }
+}
+.moving .wheel {
+  animation: wheel-spin 0.5s linear infinite;
+}
+@keyframes wheel-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.door-left,
+.door-right {
+  transition: transform 0.4s;
+}
+.door-open .door-left {
+  transform: translateX(-12px);
+}
+.door-open .door-right {
+  transform: translateX(12px);
+}
+.seat {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.seat.hop {
+  animation: bounce 0.5s ease;
+}
+
+.bus-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  height: min(20vh, 22vw);
+}
+.door-button,
+.pedal {
+  height: 100%;
+  aspect-ratio: 1;
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15);
+  padding: 8px;
+}
+.door-button svg,
+.pedal svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pedal {
+  aspect-ratio: 1.4;
+}
+.pedal.pressed {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+}
+
+@media (min-aspect-ratio: 3/2) {
+  .bus-road {
+    flex: 1;
+  }
+  .bus-controls {
+    height: 22vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moving .bus svg,
+  .moving .wheel,
+  .seat.hop {
+    animation: none;
+  }
+}

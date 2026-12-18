@@ -1,0 +1,124 @@
+/* おやすみ */
+#oyasumi {
+  background: #ece9ff;
+  color: #2e2a6b;
+}
+.bedtime-room {
+  flex: 1;
+  border-radius: 24px;
+  background: #fde8c8;
+  overflow: hidden;
+  touch-action: none;
+}
+.bedtime-scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible; /* よるの くらさを へや いっぱいに */
+}
+
+/* どうぶつの位置（へやの座標で、0.62 倍にした どうぶつの左上） */
+#oyasumi .kid {
+  transform: translate(30px, 110px);
+  transition: transform 0.8s ease;
+}
+#oyasumi .in-bed .kid {
+  transform: translate(268px, 128px);
+}
+#oyasumi .morning .kid {
+  transform: translate(150px, 110px);
+}
+#oyasumi .kid-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+#oyasumi .kid-body.jump {
+  animation: bounce 0.6s ease;
+}
+#oyasumi .sleeping .kid-body {
+  animation: breathe 2.4s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.03, 0.98);
+  }
+}
+
+/* きがえ */
+.pajama-clothes,
+.pajama .day-clothes,
+.pajama .pajamas {
+  opacity: 0;
+}
+.pajama .pajama-clothes {
+  opacity: 1;
+}
+.pajamas,
+.day-clothes,
+.pajama-clothes {
+  transition: opacity 0.4s;
+}
+
+/* えほん */
+.story {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.reading .story {
+  opacity: 1;
+  pointer-events: auto;
+}
+.reading .book {
+  opacity: 0;
+}
+
+/* よる と あさ */
+.darkness,
+.zzz {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s;
+}
+.dark .darkness {
+  opacity: 0.65;
+}
+.sleeping .zzz {
+  opacity: 1;
+  animation: zzz 2s ease-in-out infinite;
+}
+@keyframes zzz {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.switch-knob {
+  transition: transform 0.2s;
+}
+.dark .switch-knob {
+  transform: translateY(18px);
+}
+.day-sky {
+  opacity: 0;
+  transition: opacity 1s;
+}
+.morning .day-sky {
+  opacity: 1;
+}
+.morning .sun-rays {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: sun-spin 8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #oyasumi .kid {
+    transition: none;
+  }
+  #oyasumi .kid-body.jump,
+  #oyasumi .sleeping .kid-body,
+  .sleeping .zzz,
+  .morning .sun-rays {
+    animation: none;
+  }
+}

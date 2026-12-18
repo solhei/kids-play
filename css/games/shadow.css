@@ -1,0 +1,22 @@
+/* かげあて */
+#kage {
+  background: #eef2f7;
+  color: #2b3442;
+}
+#kage .quiz-prompt {
+  background: radial-gradient(#fffbe0, #ffeaa0);
+  border-radius: 28px;
+  padding: 4%;
+}
+.shadow-picture {
+  filter: brightness(0) opacity(0.85);
+  transition: filter 0.8s;
+}
+.solved .shadow-picture {
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shadow-picture {
+    transition: none;
+  }
+}

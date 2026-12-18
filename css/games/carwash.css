@@ -1,0 +1,106 @@
+/* せんしゃ */
+#sensha {
+  background: #e6f1ff;
+  color: #1f3f6b;
+}
+.wash-bay {
+  flex: 1;
+  position: relative;
+  border-radius: 24px;
+  background: linear-gradient(#cfe8ff 0 72%, #9aa1ab 72%);
+  container-type: size;
+  touch-action: none;
+  overflow: hidden;
+}
+.wash-car {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: min(92cqw, 120cqh);
+  aspect-ratio: 260 / 160;
+  transform: translateX(-50%);
+}
+.wash-car svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.wash-car.arrive svg {
+  animation: car-arrive 1s ease-out;
+}
+.wash-car.drive-away svg {
+  animation: car-drive-away 2.2s ease-in forwards;
+}
+@keyframes car-arrive {
+  from {
+    transform: translateX(-120cqw);
+  }
+}
+@keyframes car-drive-away {
+  to {
+    transform: translateX(130cqw);
+  }
+}
+
+.spot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.spot.hit {
+  animation: germ-hit 0.25s ease;
+}
+.spot .foam,
+.spot .drops,
+.wash-car .shine {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.spot.rubbed .car-mud,
+.spot.foamy .car-mud,
+.spot.wet .car-mud {
+  opacity: 0;
+}
+.spot .car-mud {
+  transition: opacity 0.3s;
+}
+.spot.foamy .foam,
+.spot.wet .drops,
+.wash-car.clean .shine {
+  opacity: 1;
+}
+.wash-car.clean .shine {
+  animation: twinkle 0.5s ease-in-out infinite alternate;
+}
+
+/* 指について動く道具。さわっていないときは 右下で まっている */
+.wash-tool {
+  position: absolute;
+  left: 84%;
+  top: 84%;
+  width: min(24cqw, 22cqh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+}
+.wash-tool.active {
+  transform: translate(-30%, -70%);
+}
+.wash-tool svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wash-car.arrive svg,
+  .spot.hit,
+  .wash-car.clean .shine {
+    animation: none;
+  }
+  .wash-car.drive-away svg {
+    animation-duration: 0.01s;
+  }
+}

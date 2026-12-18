@@ -1,0 +1,101 @@
+/* しょうぼうし */
+#shobo {
+  background: #fff0e8;
+  color: #6b1f12;
+}
+.fire-yard {
+  flex: 1;
+  border-radius: 24px;
+  background: linear-gradient(#ffd7b8, #fff3e6 70%);
+  overflow: hidden;
+  touch-action: none;
+}
+.fire-scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.fire-scene.saved {
+  background: linear-gradient(#bfe8ff, #f4fbff 70%);
+  transition: background 1s;
+}
+
+/* ひ。.flame は こすると ちいさくなり、中の .flame-shape が ゆらゆら する */
+.flame {
+  --size: 1;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scale(var(--size));
+  transition: transform 0.2s, opacity 0.4s;
+}
+.flame.out {
+  opacity: 0;
+  transform: scale(0.1);
+}
+.flame-shape {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flicker 0.35s ease-in-out infinite alternate;
+}
+@keyframes flicker {
+  from {
+    transform: scale(1, 1) skewX(-3deg);
+  }
+  to {
+    transform: scale(0.92, 1.08) skewX(3deg);
+  }
+}
+
+.smoke circle {
+  opacity: 0;
+}
+.smoke circle.puff {
+  animation: smoke-puff 1.4s ease-out forwards;
+}
+@keyframes smoke-puff {
+  0% {
+    opacity: 0.9;
+    transform: translateY(0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-40px) scale(1.6);
+  }
+}
+.smoke circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.rescued {
+  opacity: 0;
+  transition: opacity 0.4s;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.saved .rescued {
+  opacity: 1;
+}
+.rescued.jump {
+  animation: bounce 0.6s ease;
+}
+.water-stream {
+  pointer-events: none;
+  animation: water-flow 0.3s linear infinite;
+}
+@keyframes water-flow {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flame-shape,
+  .rescued.jump,
+  .water-stream {
+    animation: none;
+  }
+  .smoke circle.puff {
+    animation-duration: 0.01s;
+  }
+}
