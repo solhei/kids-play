@@ -69,6 +69,50 @@ h1 {
   overflow: visible;
 }
 
+.categories-button {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #fff;
+  color: #3a2410;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+  display: grid;
+  place-items: center;
+}
+
+.categories-button svg {
+  width: 40px;
+  height: 40px;
+}
+
+/* カテゴリを ひらいているときの みだし（ながい なまえも 1ぎょうに おさめる） */
+h1.category-title {
+  flex: 1;
+  font-size: clamp(20px, 5.6vw, 40px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.category-tile span:not(.category-dots) {
+  font-size: calc(var(--tile-font-size) * 1.15);
+}
+
+.category-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  padding-bottom: 2px;
+}
+
+.category-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+}
+
 .home-note {
   opacity: 0.75;
   text-align: center;

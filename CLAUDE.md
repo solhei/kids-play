@@ -23,7 +23,7 @@ Service Worker がキャッシュするので、動作確認でおかしいと�
 
 ## ディレクトリ
 
-- `js/main.js` 入り口。`js/games/index.js` の `GAMES` + シールちょうをホームにならべる
+- `js/main.js` 入り口。ホームには `js/games/index.js` の `CATEGORIES`（カテゴリ）+ シールちょうをならべ、カテゴリを開くと中のあそびが出る
 - `js/games/` 1あそび1ファイル（大きいものはフォルダ。例: `elevator/`）
 - `js/screens/` ホーム・おとなメニュー・シールちょう
 - `js/core/` 共通処理（navigation, audio, effects, drag, timers, random, stickers, settings…）
@@ -60,7 +60,7 @@ export const bath = {
 
 ## あそびを足す・ファイルを増減するとき（忘れやすい）
 
-1. `js/games/<name>.js` を作り、`js/games/index.js` の `GAMES` に足す
+1. `js/games/<name>.js` を作り、`js/games/index.js` の `CATEGORIES` のどれかの `games` に足す（`GAMES` はそこから自動で作られる）
 2. CSS は `css/games/<name>.css` を作り、`index.html` に `<link>` を足す
 3. **`sw.js` の `CORE` にファイルを足し、`CACHE` の番号（`asobiba-vN`）を上げる**。忘れるとオフラインで壊れる／更新が届かない
 4. `README.md` のあそび一覧・数、`index.html` の `claude:search` メタの説明・数も更新する

@@ -51,49 +51,66 @@ import { vehicles } from './vehicles.js';
 import { voiceQuiz } from './voice-quiz.js';
 import { xylophone } from './xylophone.js';
 
-export const GAMES = [
-  bubbles,
-  animals,
-  xylophone,
-  drawing,
-  colorShapeQuiz,
-  vehicles,
-  peekaboo,
-  counting,
-  fireworks,
-  puzzle,
-  hiragana,
-  voiceQuiz,
-  bath,
-  hideAndSeek,
-  colorSorting,
-  elevator,
-  shopping,
-  doctor,
-  // おとなの まねっこ
-  cooking,
-  laundry,
-  cleaning,
-  toothbrushing,
-  farm,
-  post,
-  phone,
-  // くらしの れんしゅう
-  toilet,
-  handwash,
-  dressup,
-  bedtime,
-  // おしごと ごっこ
-  barber,
-  firefighter,
-  carwash,
-  carpenter,
-  busDriver,
-  // かんがえる あそび
-  parentChild,
-  shadow,
-  sizes,
-  memory,
-  clock,
-  maze,
+// ホームの カテゴリ。ホームでは まず カテゴリを ならべ、えらぶと その中の あそびが でる
+//   id     ひょうじの きりかえに つかう
+//   title  カテゴリの なまえ
+//   color  カテゴリの タイルの いろ
+//   icon   カテゴリの タイルの え（中の あそびの え を かりる）
+//   games  ならべる じゅんばん
+const category = (id, title, color, iconGame, games) => ({ id, title, color, icon: iconGame.icon, games });
+
+export const CATEGORIES = [
+  category('touch', 'さわって あそぼ', '#ff6fae', bubbles, [
+    bubbles,
+    animals,
+    xylophone,
+    drawing,
+    vehicles,
+    peekaboo,
+    fireworks,
+    bath,
+    hideAndSeek,
+  ]),
+  category('learn', 'いろ・かず・もじ', '#2f8cff', hiragana, [
+    colorShapeQuiz,
+    counting,
+    hiragana,
+    voiceQuiz,
+    colorSorting,
+    puzzle,
+  ]),
+  category('home-life', 'おうちの こと', '#ff9a1f', cooking, [
+    cooking,
+    laundry,
+    cleaning,
+    farm,
+    toothbrushing,
+    toilet,
+    handwash,
+    dressup,
+    bedtime,
+  ]),
+  category('pretend', 'ごっこ あそび', '#22b66a', shopping, [
+    shopping,
+    doctor,
+    elevator,
+    post,
+    phone,
+    barber,
+    firefighter,
+    carwash,
+    carpenter,
+    busDriver,
+  ]),
+  category('thinking', 'かんがえる', '#9a5cf6', maze, [
+    parentChild,
+    shadow,
+    sizes,
+    memory,
+    clock,
+    maze,
+  ]),
 ];
+
+/** すべての あそび（カテゴリの じゅん） */
+export const GAMES = CATEGORIES.flatMap((group) => group.games);

@@ -8,13 +8,13 @@ import {
 import { prepareVoices } from './core/audio.js';
 import { onLongPress } from './core/dom.js';
 import { HOME, registerScreens, showScreen } from './core/navigation.js';
-import { GAMES } from './games/index.js';
+import { CATEGORIES, GAMES } from './games/index.js';
 import { createHome } from './screens/home.js';
 import { stickerBook } from './screens/sticker-book.js';
 
-const tiles = [...GAMES, stickerBook]; // ホームにならべる順
+const tiles = [...GAMES, stickerBook]; // ホームから ひらける 画面
 
-registerScreens([createHome(tiles), ...tiles]);
+registerScreens([createHome(tiles, CATEGORIES, stickerBook), ...tiles]);
 showScreen(HOME);
 
 // 子どもがうっかり戻らないように、もどるボタンは長押しにする
