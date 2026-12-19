@@ -5,7 +5,7 @@
 // ・フォント：保存したものを優先し、うらで新しくする
 
 // ファイルを足したり消したりしたら、CORE を直して番号を上げる
-const CACHE = 'asobiba-v13';
+const CACHE = 'asobiba-v14';
 const CORE = [
   './',
   'index.html',
@@ -41,6 +41,7 @@ const CORE = [
   'css/games/hide-and-seek.css',
   'css/games/hiragana.css',
   'css/games/laundry.css',
+  'css/games/maze.css',
   'css/games/memory.css',
   'css/games/parent-child.css',
   'css/games/peekaboo.css',
@@ -114,6 +115,7 @@ const CORE = [
   'js/games/hiragana.js',
   'js/games/index.js',
   'js/games/laundry.js',
+  'js/games/maze.js',
   'js/games/memory.js',
   'js/games/parent-child.js',
   'js/games/peekaboo.js',

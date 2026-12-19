@@ -35,6 +35,7 @@ import { handwash } from './handwash.js';
 import { hideAndSeek } from './hide-and-seek.js';
 import { hiragana } from './hiragana.js';
 import { laundry } from './laundry.js';
+import { maze } from './maze.js';
 import { memory } from './memory.js';
 import { parentChild } from './parent-child.js';
 import { peekaboo } from './peekaboo.js';
@@ -94,4 +95,5 @@ export const GAMES = [
   sizes,
   memory,
   clock,
+  maze,
 ];
