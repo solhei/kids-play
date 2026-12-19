@@ -1,17 +1,27 @@
-// とけい：「あさ おきるのは 7じ」のように、いちにちの できごとの じかんに みじかい はりを あわせる。
-// はりを まわしても、すうじを さわるだけでも うごく
+// とけい
+//   ★   かんたん   「あさ おきるのは 7じ」のように、いちにちの できごとの じかんに みじかい はりを あわせる
+//   ★★  ふつう     「3じ」「3じはん」に ながい はりと みじかい はりを あわせて「できた！」
+//   ★★★ むずかしい 「4じ25ふん」（5ふん きざみ）に あわせる もんだいと、とけいを よんで 3つから えらぶ もんだいが こうたい
+// はりを まわしても、すうじを さわるだけでも うごく。ふつう・むずかしいは ほんものの とけいと おなじで、
+// ながい はりを まわすと みじかい はりも すこしずつ うごく
 import { SUN } from '../assets/sun.js';
 import { scoreStars } from '../assets/shapes.js';
 import { REPLAY_BUTTON } from '../assets/replay-button.js';
 import { playSuccess, playWrong, speak, tone } from '../core/audio.js';
+import { EASY, HARD, NORMAL, createDifficultyPicker } from '../core/difficulty.js';
 import { restartAnimation } from '../core/dom.js';
 import { popConfettiAt, popConfettiAtCenter } from '../core/effects.js';
-import { shuffle } from '../core/random.js';
+import { randomIndex, shuffle } from '../core/random.js';
 import { giveSticker } from '../core/stickers.js';
 import { later } from '../core/timers.js';
 
 const QUESTIONS_PER_SET = 4;
 const CENTER = 150; // とけいの まんなか（300 x 300）
+const MINUTES_PER_HALF_DAY = 12 * 60;
+const MINUTE_STEP = { [NORMAL]: 30, [HARD]: 5 }; // もんだいの じかんの きざみ（ふん）
+const DRAG_MINUTE_STEP = 5; // ながい はりが ぴたっと とまる きざみ（ふん）
+const HAND_OVERLAP = 20; // 2ほんの はりが これより ちかい かくどの とき、ゆびの きょりで どちらを うごかすか きめる
+const MINUTE_HAND_REACH = 80; // まんなかから これより とおくを さわったら ながい はり（はりが かさなっているとき）
 
 const ROUTINES = [
   {
@@ -90,13 +100,17 @@ let starsElement;
 let guideText;
 let pictureElement;
 let clockElement;
+let doneButton;
+let difficulty;
 let guide = '';
 
-let questions = [];
+let questions = []; // かんたんで つかう できごとの のこり
 let score = 0;
-let routine = null;
-let handHour = 12;
-let handAngle = 0; // いまの はりの かくど（まわりすぎて ぎゃくまわり しないように つづけて かぞえる）
+let questionCount = 0; // むずかしいで、あわせる もんだいと よむ もんだいを こうたいに だす ため
+let question = null; // { minutes, text, voice, routine?, isReading }
+let minutes = 0; // はりが さしている じかん（0〜719、0 は 12じ）
+let handAngles = { hour: 0, minute: 0 }; // まわりすぎて ぎゃくまわり しないように つづけて かぞえる
+let draggedHand = null; // 'hour' | 'minute'
 let dragPointer = null;
 let isLocked = false;
 
@@ -117,16 +131,24 @@ export const clock = {
       <div class="clock-area">
         <div class="routine-card"></div>
         <div class="clock">${clockSvg}</div>
-      </div>`;
+      </div>
+      <button class="clock-done" type="button" hidden>できた！</button>`;
     starsElement = section.querySelector('.quiz-stars');
     guideText = section.querySelector('.question-text');
     pictureElement = section.querySelector('.routine-card');
     clockElement = section.querySelector('.clock');
+    doneButton = section.querySelector('.clock-done');
     section.querySelector('.replay-button').addEventListener('click', () => speak(guide));
+    doneButton.addEventListener('click', check);
+    pictureElement.addEventListener('click', (event) => {
+      const choice = event.target.closest('.clock-choice');
+      if (choice) answerReading(choice);
+    });
+    difficulty = createDifficultyPicker(section, { storageKey: 'asobiba-clock-level', onChange: startSet });
 
     const svg = clockElement.querySelector('svg');
     svg.addEventListener('pointerdown', (event) => {
-      if (isLocked || dragPointer !== null) return;
+      if (isLocked || question?.isReading || dragPointer !== null) return;
       event.preventDefault();
       dragPointer = event.pointerId;
       try {
@@ -134,6 +156,7 @@ export const clock = {
       } catch {
         // つかめなくても、はなしたときに こたえあわせ する
       }
+      draggedHand = difficulty.level() === EASY ? 'hour' : handNear(event);
       clockElement.classList.add('turning');
       turnHandToward(event);
     });
@@ -144,17 +167,14 @@ export const clock = {
       if (event.pointerId !== dragPointer) return;
       dragPointer = null;
       clockElement.classList.remove('turning');
-      setHand(handHour);
-      check();
+      showTime(minutes); // ぴたっと とまる ところへ
+      // かんたんは はなしたら こたえあわせ。ほかは 2ほん あわせてから「できた！」
+      if (difficulty.level() === EASY) check();
     };
     svg.addEventListener('pointerup', release);
     svg.addEventListener('pointercancel', release);
   },
-  enter() {
-    score = 0;
-    questions = [];
-    ask();
-  },
+  enter: startSet,
 };
 
 function say(text, voice = text) {
@@ -163,57 +183,213 @@ function say(text, voice = text) {
   speak(guide);
 }
 
+function startSet() {
+  score = 0;
+  questionCount = 0;
+  questions = [];
+  question = null;
+  ask();
+}
+
+// ---- じかんの ことば ----
+
+const hourOf = (time) => Math.floor(time / 60) % 12 || 12;
+
+/** 3じ、3じはん、3じ25ふん、3じ10ぷん */
+function timeText(time, { useHalf = false } = {}) {
+  const minute = time % 60;
+  if (minute === 0) return `${hourOf(time)}じ`;
+  if (minute === 30 && useHalf) return `${hourOf(time)}じはん`;
+  return `${hourOf(time)}じ${minute}${minute % 10 === 5 ? 'ふん' : 'ぷん'}`;
+}
+
+const digitalText = (time) => `${hourOf(time)}:${String(time % 60).padStart(2, '0')}`;
+
+// ---- もんだいを だす ----
+
 function ask() {
-  if (questions.length === 0) questions = shuffle(ROUTINES.filter((other) => other !== routine));
-  routine = questions.pop();
+  const level = difficulty.level();
   isLocked = false;
   starsElement.innerHTML = scoreStars(score, QUESTIONS_PER_SET);
-  pictureElement.innerHTML = `${routine.picture}<span>${routine.text}</span>`;
-  clockElement.querySelectorAll('.clock-number').forEach((number) => number.classList.remove('hint', 'correct'));
-  setHand(12);
+  clockElement.querySelectorAll('.clock-number').forEach((number) =>
+    number.classList.remove('hint', 'hint-minute', 'correct'),
+  );
+  pictureElement.classList.remove('digital-card', 'choices-card');
+
+  if (level === EASY) {
+    if (questions.length === 0) questions = shuffle(ROUTINES.filter((other) => other !== question?.routine));
+    const routine = questions.pop();
+    question = { routine, minutes: (routine.hour % 12) * 60, text: routine.text, isReading: false };
+    pictureElement.innerHTML = `${routine.picture}<span>${routine.text}</span>`;
+    doneButton.hidden = true;
+    showTime(0);
+    later(
+      () => say(`${routine.text}は ${routine.hour}じ`, `${routine.voice}。 みじかい あかい はりを ${routine.hour}に あわせてね`),
+      300,
+    );
+    return;
+  }
+
+  const isReading = level === HARD && questionCount % 2 === 1;
+  questionCount++;
+  question = { minutes: randomTime(MINUTE_STEP[level], question?.minutes), isReading };
+  question.text = timeText(question.minutes, { useHalf: level === NORMAL });
+
+  if (isReading) {
+    // とけいを よむ：はりは うごかせない
+    showTime(question.minutes);
+    doneButton.hidden = true;
+    pictureElement.classList.add('choices-card');
+    pictureElement.innerHTML = `<div class="clock-choices">${shuffle(readingChoices(question.minutes))
+      .map((time) => `<button class="clock-choice" type="button" data-minutes="${time}">${timeText(time)}</button>`)
+      .join('')}</div>`;
+    later(() => say('いま なんじ？', 'とけいを よんでね。 いま なんじ なんぷん？'), 300);
+    return;
+  }
+
+  // はりを あわせる：12じから はじめる
+  showTime(0);
+  doneButton.hidden = false;
+  pictureElement.classList.add('digital-card');
+  pictureElement.innerHTML = `<b class="digital-time">${digitalText(question.minutes)}</b><span>${question.text}</span>`;
   later(
-    () => say(`${routine.text}は ${routine.hour}じ`, `${routine.voice}。 みじかい あかい はりを ${routine.hour}に あわせてね`),
+    () =>
+      say(
+        `${question.text}に あわせてね`,
+        `${question.text}に あわせてね。 ながい はりと みじかい はりを まわして、 できたら 「できた」を おしてね`,
+      ),
     300,
   );
 }
 
-/** みじかい はりを 指の ほうに むける（はなすと いちばん ちかい すうじに ぴたっと とまる） */
-function turnHandToward({ clientX, clientY }) {
+/** step ふん きざみの じかん（12じ ちょうどと、まえと おなじ じかんは だされない） */
+function randomTime(step, previous) {
+  let time;
+  do {
+    time = randomIndex(MINUTES_PER_HALF_DAY / step) * step;
+  } while (time === 0 || time === previous);
+  return time;
+}
+
+/** よむ もんだいの こたえ 3つ。まちがえやすい よみかたを まぜる */
+function readingChoices(time) {
+  const hour = Math.floor(time / 60);
+  const minute = time % 60;
+  const wrap = (value) => ((value % MINUTES_PER_HALF_DAY) + MINUTES_PER_HALF_DAY) % MINUTES_PER_HALF_DAY;
+  const candidates = [
+    // ながい はりが さしている すうじを、そのまま ふんと よんでしまう（25ふん → 5ふん）
+    minute % 5 === 0 && minute / 5 !== minute && minute !== 0 ? wrap(hour * 60 + minute / 5) : null,
+    // みじかい はりが つぎの すうじに ちかいので、1じかん さきと よんでしまう
+    wrap(time + (minute >= 30 ? 60 : -60)),
+    // ながい はりと みじかい はりを とりちがえる
+    wrap(((minute / 5) % 12) * 60 + (hour % 12) * 5),
+    wrap(time + 30),
+  ];
+  const choices = [time];
+  for (const candidate of candidates) {
+    if (candidate !== null && candidate !== 0 && !choices.includes(candidate)) choices.push(candidate);
+    if (choices.length === 3) break;
+  }
+  while (choices.length < 3) {
+    const extra = randomTime(DRAG_MINUTE_STEP);
+    if (!choices.includes(extra)) choices.push(extra);
+  }
+  return choices;
+}
+
+// ---- はりを うごかす ----
+
+/** ゆびの かくど（12が 0、とけいまわり） */
+function pointerAngle({ clientX, clientY }) {
   const svg = clockElement.querySelector('svg');
   const point = new DOMPoint(clientX, clientY).matrixTransform(svg.getScreenCTM().inverse());
   const degrees = (Math.atan2(point.x - CENTER, CENTER - point.y) * 180) / Math.PI;
-  const angle = (degrees + 360) % 360;
-  const hour = Math.round(angle / 30) % 12 || 12;
-  if (hour !== handHour) tone(1400, { duration: 0.03, volume: 0.08 }); // かちっ
-  handHour = hour;
-  rotateHand(angle);
+  return { angle: (degrees + 360) % 360, distance: Math.hypot(point.x - CENTER, point.y - CENTER) };
 }
 
-function setHand(hour) {
-  handHour = hour;
-  rotateHand(hourAngle(hour));
+const angleGap = (a, b) => Math.abs(((((a - b) % 360) + 540) % 360) - 180);
+
+/** さわった ところに ちかい はり */
+function handNear(event) {
+  const { angle, distance } = pointerAngle(event);
+  const hourGap = angleGap(angle, (minutes % MINUTES_PER_HALF_DAY) * 0.5);
+  const minuteGap = angleGap(angle, (minutes % 60) * 6);
+  if (Math.abs(hourGap - minuteGap) < HAND_OVERLAP) return distance > MINUTE_HAND_REACH ? 'minute' : 'hour';
+  return hourGap < minuteGap ? 'hour' : 'minute';
+}
+
+/** つかんだ はりを ゆびの ほうに むける（はなすと ぴたっと とまる） */
+function turnHandToward(event) {
+  const { angle } = pointerAngle(event);
+  const before = minutes;
+  if (draggedHand === 'minute') {
+    // 12を こえて まわすと じかんも かわる
+    const minute = (Math.round(angle / 6 / DRAG_MINUTE_STEP) * DRAG_MINUTE_STEP) % 60;
+    const change = ((((minute - (minutes % 60)) % 60) + 90) % 60) - 30;
+    minutes = (((minutes + change) % MINUTES_PER_HALF_DAY) + MINUTES_PER_HALF_DAY) % MINUTES_PER_HALF_DAY;
+    rotateHand('minute', angle);
+    rotateHand('hour', minutes * 0.5);
+  } else {
+    const hour = Math.round(angle / 30) % 12;
+    const change = ((((hour - Math.floor(minutes / 60)) % 12) + 18) % 12) - 6;
+    minutes = (((minutes + change * 60) % MINUTES_PER_HALF_DAY) + MINUTES_PER_HALF_DAY) % MINUTES_PER_HALF_DAY;
+    rotateHand('hour', difficulty.level() === EASY ? angle : angle + (minutes % 60) * 0.5);
+  }
+  if (minutes !== before) tone(1400, { duration: 0.03, volume: 0.08 }); // かちっ
+}
+
+function showTime(time) {
+  minutes = time;
+  rotateHand('hour', minutes * 0.5);
+  rotateHand('minute', (minutes % 60) * 6);
 }
 
 /** angle（0〜360）の ほうへ、ちかい まわりかたで むける */
-function rotateHand(angle) {
-  const turn = ((((angle - handAngle) % 360) + 540) % 360) - 180;
-  handAngle += turn;
-  clockElement.querySelector('.hour-hand').style.transform = `rotate(${handAngle}deg)`;
+function rotateHand(hand, angle) {
+  const turn = ((((angle - handAngles[hand]) % 360) + 540) % 360) - 180;
+  handAngles[hand] += turn;
+  clockElement.querySelector(`.${hand}-hand`).style.transform = `rotate(${handAngles[hand]}deg)`;
 }
 
+// ---- こたえあわせ ----
+
 function check() {
-  if (isLocked) return;
-  const number = clockElement.querySelector(`.clock-number[data-hour="${routine.hour}"]`);
-  if (handHour !== routine.hour) {
+  if (isLocked || !question || question.isReading) return;
+  if (minutes !== question.minutes) {
     playWrong();
-    number.classList.add('hint');
-    speak(`いまは ${handHour}じ。 ${routine.hour}は ひかっている ところ だよ`);
+    const hourNumber = clockElement.querySelector(`.clock-number[data-hour="${hourOf(question.minutes)}"]`);
+    hourNumber.classList.add('hint');
+    if (difficulty.level() === EASY) {
+      speak(`いまは ${hourOf(minutes)}じ。 ${hourOf(question.minutes)}は ひかっている ところ だよ`);
+      return;
+    }
+    const minuteNumber = (question.minutes % 60) / 5 || 12;
+    clockElement.querySelector(`.clock-number[data-hour="${minuteNumber}"]`).classList.add('hint-minute');
+    speak(
+      `いまは ${timeText(minutes)}。 ながい あおい はりは ${minuteNumber}、 みじかい あかい はりは ${hourOf(question.minutes)}の ちかく だよ`,
+    );
     return;
   }
+  succeed(`せいかい！ ${question.routine ? question.routine.voice : question.text}だね`);
+}
 
+function answerReading(choice) {
+  if (isLocked) return;
+  const time = Number(choice.dataset.minutes);
+  if (time !== question.minutes) {
+    playWrong();
+    choice.disabled = true;
+    restartAnimation(choice, 'shake');
+    speak(`${timeText(time)}じゃ ないよ。 みじかい はりと ながい はりを よく みてね`);
+    return;
+  }
+  choice.classList.add('correct');
+  succeed(`せいかい！ ${question.text}だね`);
+}
+
+function succeed(message) {
   isLocked = true;
-  number.classList.remove('hint');
-  number.classList.add('correct');
+  clockElement.querySelector(`.clock-number[data-hour="${hourOf(question.minutes)}"]`).classList.add('correct');
   score++;
   starsElement.innerHTML = scoreStars(score, QUESTIONS_PER_SET);
   restartAnimation(pictureElement, 'hop');
@@ -222,7 +398,7 @@ function check() {
   // ぼーん（じかんの かずだけ ならすと ながいので 2かいだけ）
   tone(523, { duration: 0.6, type: 'triangle', volume: 0.12, delay: 0.5 });
   tone(523, { duration: 0.6, type: 'triangle', volume: 0.12, delay: 1.1 });
-  later(() => speak(`せいかい！ ${routine.voice}だね`), 200);
+  later(() => speak(message), 200);
 
   if (score < QUESTIONS_PER_SET) {
     later(ask, 3000);
@@ -231,8 +407,5 @@ function check() {
   later(popConfettiAtCenter, 1200);
   later(() => speak('すごい！ とけいの はかせ だね！'), 3000);
   later(giveSticker, 4600);
-  later(() => {
-    score = 0;
-    ask();
-  }, 7000);
+  later(startSet, 7000);
 }

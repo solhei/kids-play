@@ -46,6 +46,7 @@ export const bath = {
 - クリア時のごほうびは `giveSticker()`、演出は `popConfettiAt` / `playSuccess`
 - 入力は Pointer Events（マルチタッチ前提）
 - 動かす操作は `core/drag.js` の `enableDragging`、こする操作は `core/rub.js` の `enableRubbing`。どちらも「さわるだけでも進める」ようにする（ドラッグできない小さい子のため）
+- むずかしさを えらべる あそびは `core/difficulty.js` の `createDifficultyPicker`（★〜★★★、みぎうえ）。★ かんたん は もとの あそびの まま のこす
 - 「つぎは これを さわって」と順番に進むあそびは `core/sequence.js` の `createSequence`（さわる所を `tap-hint` で光らせる）、3択などのクイズは `core/choice-quiz.js` の `createChoiceQuiz` を使う
 - 道具をかえながら こするあそび（とこやさん・だいくさん）は、`enableRubbing` を道具ごとに作り、`setEnabled` で1つだけ有効にする
 - 同じ範囲でこすりとドラッグの両方を使うときは、`rubbing.setEnabled(false)` で切りかえる（両方が pointer capture を取り合うため）

@@ -5,7 +5,7 @@
 // ・フォント：保存したものを優先し、うらで新しくする
 
 // ファイルを足したり消したりしたら、CORE を直して番号を上げる
-const CACHE = 'asobiba-v14';
+const CACHE = 'asobiba-v15';
 const CORE = [
   './',
   'index.html',
@@ -74,6 +74,7 @@ const CORE = [
   'js/core/canvas.js',
   'js/core/choice-quiz.js',
   'js/core/dom.js',
+  'js/core/difficulty.js',
   'js/core/drag.js',
   'js/core/effects.js',
   'js/core/navigation.js',

@@ -262,3 +262,33 @@
     animation: none;
   }
 }
+
+/* むずかしさの きりかえ（js/core/difficulty.js）。もどるボタンと おなじ たかさの みぎがわ */
+.difficulty-picker {
+  position: absolute;
+  z-index: 2;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  right: calc(env(safe-area-inset-right, 0px) + 14px);
+  display: flex;
+  padding: 3px;
+  border-radius: 24px;
+  background: #ffffffc0;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+.difficulty-picker button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  border-radius: 22px;
+  background: none;
+  color: #e0a100;
+  font-size: 13px;
+  letter-spacing: -0.1em;
+  white-space: nowrap;
+}
+
+.difficulty-picker button[aria-pressed='true'] {
+  background: #3a2410;
+  color: #ffd21f;
+}

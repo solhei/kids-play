@@ -109,8 +109,8 @@ export const PASSENGER_COUNT = PASSENGERS.length;
 
 const OUTLINE = '#17324d30';
 
-/** どうぶつを描く。おなかに行き先の階の数字をつける */
-export function passengerSvg(kind, destination) {
+/** どうぶつを描く。おなかに行き先の階の数字をつける（showFloor が false なら つけない） */
+export function passengerSvg(kind, destination, { showFloor = true } = {}) {
   const {
     bodyColor,
     limbColor = bodyColor,
@@ -147,7 +147,11 @@ export function passengerSvg(kind, destination) {
         <circle cx="15.5" cy="34" r="3"/>
         <circle cx="44.5" cy="34" r="3"/>
       </g>
-      <circle cx="30" cy="57" r="12" fill="${floor.color}" stroke="#fff" stroke-width="2"/>
-      <text x="30" y="63.5" text-anchor="middle" font-size="18" fill="${floor.textColor}">${destination + 1}</text>
+      ${
+        showFloor
+          ? `<circle cx="30" cy="57" r="12" fill="${floor.color}" stroke="#fff" stroke-width="2"/>
+      <text x="30" y="63.5" text-anchor="middle" font-size="18" fill="${floor.textColor}">${destination + 1}</text>`
+          : ''
+      }
     </svg>`;
 }

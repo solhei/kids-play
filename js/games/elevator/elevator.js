@@ -1,4 +1,6 @@
 // エレベーター：階のボタンを押して、どうぶつを行きたい階へはこぶ。10ぴきでシール
+// 「むずかしい」は 8かいだてで、どうぶつは かいの すうじ ではなく 行きたい おみせの え を だす。
+// どの かいの おみせか、ビルを みて さがして はこぶ（どうぶつも たくさん くる）
 //
 //   elevator.js    画面と操作、どうぶつの動き
 //   car.js         エレベーター本体（上下の動きとドア）
@@ -20,6 +22,9 @@ const STORAGE_KEY = 'dobutsu-ev';
 const FLOOR_OPTIONS = [3, 5, 8]; // 何階建てか
 const DEFAULT_FLOOR_COUNT = 5;
 const MAX_ACTIVE = { 3: 2, 5: 3, 8: 4 }; // 同時に待つ・乗る どうぶつの数
+const HARD_FLOOR_COUNT = 8; // むずかしい の 何階建てか
+const HARD_MAX_ACTIVE = 5;
+const HARD_ARRIVAL_INTERVAL = 1; // むずかしい の、次のどうぶつが来るまで（秒）
 const CAR_CAPACITY = 3;
 const DELIVERIES_PER_STICKER = 10;
 
@@ -28,6 +33,7 @@ const ARRIVAL_INTERVAL = 1.6; // 次のどうぶつが来るまで
 const JOY_TIME = 1.8; // 着いた階でよろこぶ時間
 const SHAKE_TIME = 0.5; // 「この階じゃない」と首をふる時間
 const HINT_DELAY = 5; // さわらないとき、次のボタンをゆらすまで
+const HARD_HINT_DELAY = 12; // むずかしい は じぶんで さがす じかんを ながく とる
 
 const WIDE_SCREEN = 680; // これより広いと、ボタンを右側に置く（elevator.css と同じ値）
 const DO_RE_MI = [262, 294, 330, 349, 392, 440, 494, 523];
@@ -47,6 +53,7 @@ const State = {
 let el = {}; // 画面の部品
 let layout = {}; // 画面の大きさから決まる寸法
 let floorCount = DEFAULT_FLOOR_COUNT;
+let isHard = false; // 行き先を おみせの え で だす
 let car;
 let passengers = [];
 let delivered = 0;
@@ -99,12 +106,15 @@ export const elevator = {
 
     const saved = load(STORAGE_KEY, {});
     if (FLOOR_OPTIONS.includes(saved.N)) floorCount = saved.N;
+    isHard = saved.hard === true;
+    if (isHard) floorCount = HARD_FLOOR_COUNT;
 
     el.modes.addEventListener('click', (event) => {
       const button = event.target.closest('button');
       if (!button) return;
-      floorCount = Number(button.dataset.floors);
-      save(STORAGE_KEY, { N: floorCount });
+      isHard = button.dataset.floors === 'hard';
+      floorCount = isHard ? HARD_FLOOR_COUNT : Number(button.dataset.floors);
+      save(STORAGE_KEY, { N: floorCount, hard: isHard });
       startGame();
     });
     onPress(el.buttons, 'button', (button) => pressFloor(Number(button.dataset.floor)));
@@ -134,6 +144,7 @@ const screenHtml = () => `
   <header class="ev-header">
     <div class="ev-modes" role="group" aria-label="なんかいだて">
       ${FLOOR_OPTIONS.map((count) => `<button data-floors="${count}">${count}かい</button>`).join('')}
+      <button data-floors="hard" aria-label="むずかしい">★★★</button>
     </div>
     <div class="ev-stars"></div>
   </header>
@@ -202,8 +213,10 @@ function startGame() {
     <div class="ev-car ev-car-front"><i></i><i></i></div>`;
   el.buttons.innerHTML = floors.map(floorButtonHtml).join('');
   for (const button of el.modes.children) {
-    button.setAttribute('aria-pressed', Number(button.dataset.floors) === floorCount);
+    const isThisMode = button.dataset.floors === 'hard' ? isHard : !isHard && Number(button.dataset.floors) === floorCount;
+    button.setAttribute('aria-pressed', isThisMode);
   }
+  el.building.classList.toggle('hard', isHard);
   el.message.classList.remove('on');
 
   passengers = [];
@@ -310,7 +323,11 @@ function addPassenger(floor = pickArrivalFloor()) {
 
   const element = document.createElement('div');
   element.className = 'ev-passenger';
-  element.innerHTML = `${passengerSvg(kind, destination)}<span class="ev-bubble" style="border-color: ${color}">${destination + 1}</span>`;
+  // むずかしい は すうじも いろも かくして、おみせの え だけ だす
+  const wish = isHard
+    ? `<span class="ev-bubble shop-wish"><svg viewBox="0 0 100 80">${FLOORS[destination].scene}</svg></span>`
+    : `<span class="ev-bubble" style="border-color: ${color}">${destination + 1}</span>`;
+  element.innerHTML = `${passengerSvg(kind, destination, { showFloor: !isHard })}${wish}`;
   el.building.append(element);
 
   passengers.push({
@@ -467,10 +484,10 @@ function arriveAt(floor) {
 function callNextPassenger(seconds) {
   const activeStates = [State.ARRIVING, State.WAITING, State.BOARDING, State.RIDING];
   const activeCount = passengers.filter(({ state }) => activeStates.includes(state)).length;
-  if (activeCount >= MAX_ACTIVE[floorCount]) return;
+  if (activeCount >= (isHard ? HARD_MAX_ACTIVE : MAX_ACTIVE[floorCount])) return;
 
   secondsSinceArrival += seconds;
-  if (secondsSinceArrival > ARRIVAL_INTERVAL) {
+  if (secondsSinceArrival > (isHard ? HARD_ARRIVAL_INTERVAL : ARRIVAL_INTERVAL)) {
     secondsSinceArrival = 0;
     addPassenger();
   }
@@ -480,7 +497,7 @@ function callNextPassenger(seconds) {
 function updateHint(seconds) {
   idleSeconds = car.isResting ? idleSeconds + seconds : 0;
   let hintFloor = -1;
-  if (idleSeconds > HINT_DELAY) {
+  if (idleSeconds > (isHard ? HARD_HINT_DELAY : HINT_DELAY)) {
     const riding = passengers.find(({ state }) => state === State.RIDING);
     const waiting = passengers.find(({ state }) => state === State.WAITING);
     hintFloor = riding?.destination ?? waiting?.floor ?? -1;

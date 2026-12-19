@@ -3,6 +3,79 @@
   background: #fff6e6;
   color: #6b3a00;
 }
+/* みぎうえの むずかしさの したに ほしを ならべるので、うえを すこし あける */
+#tokei.padded {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 112px);
+}
+#tokei .quiz-stars {
+  top: calc(env(safe-area-inset-top, 0px) + 70px);
+}
+/* ふつう・むずかしい：デジタルの じかんと よみかたを たてに ならべる */
+.routine-card.digital-card {
+  flex-direction: column;
+  gap: 0;
+  font-size: min(4.6cqh, 6cqw);
+}
+/* むずかしい の よむ もんだい：こたえの ボタンを 3つ ならべる */
+.routine-card.choices-card {
+  height: 30cqh;
+  aspect-ratio: auto;
+  width: min(92cqw, 420px);
+  background: none;
+  box-shadow: none;
+  padding: 0;
+}
+.digital-time {
+  font-size: min(11cqh, 13cqw);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  color: #2b3442;
+}
+.clock-choices {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  gap: 8px;
+}
+.clock-choice {
+  border-radius: 16px;
+  background: #ffe2b8;
+  color: #6b3a00;
+  font-size: clamp(18px, min(5.4cqh, 7cqw), 30px);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
+}
+.clock-choice:disabled {
+  opacity: 0.35;
+}
+.clock-choice.correct {
+  background: #b8f0c8;
+}
+.clock-choice.shake {
+  animation: clock-shake 0.4s ease;
+}
+@keyframes clock-shake {
+  25% {
+    translate: -8px 0;
+  }
+  75% {
+    translate: 8px 0;
+  }
+}
+.clock-done {
+  align-self: center;
+  margin-top: 12px;
+  min-width: 200px;
+  padding: 12px 32px;
+  border-radius: 999px;
+  background: #22b66a;
+  color: #fff;
+  font-size: clamp(22px, 5vw, 32px);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2);
+}
+.clock-done:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+}
 .clock-area {
   flex: 1;
   min-height: 0;
@@ -61,6 +134,10 @@
     height: auto;
     width: 70%;
   }
+  .routine-card.choices-card {
+    width: 34cqw;
+    height: 80cqh;
+  }
   .clock {
     flex: none;
     height: 100%;
@@ -78,6 +155,10 @@
   fill: #ffe680;
   animation: twinkle 0.5s ease-in-out infinite alternate;
 }
+.clock-number.hint-minute circle {
+  fill: #bfe2ff;
+  animation: twinkle 0.5s ease-in-out infinite alternate;
+}
 .clock-number.correct circle {
   fill: #b8f0c8;
 }
@@ -86,17 +167,21 @@
   transform-box: view-box;
   transform-origin: 150px 150px;
 }
-.hour-hand {
+.hour-hand,
+.minute-hand {
   transition: transform 0.25s ease;
   cursor: grab;
 }
-.turning .hour-hand {
+.turning .hour-hand,
+.turning .minute-hand {
   transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .hour-hand {
+  .hour-hand,
+  .minute-hand {
     transition: none;
   }
+  .clock-choice.shake,
   .routine-card.hop,
   .clock-number.hint circle {
     animation: none;
