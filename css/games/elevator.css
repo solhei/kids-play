@@ -13,6 +13,12 @@
 }
 
 /* ---- 上の段（左上は もどるボタンの場所なので空けておく） ---- */
+/* せまい 画面では、もどるボタンの「ながおし」と かさならないよう、えらぶ ボタンを もどるボタンの したに おく */
+@media (max-width: 380px) {
+  .ev-modes {
+    margin-top: 62px;
+  }
+}
 
 .ev-header {
   display: flex;
@@ -29,7 +35,7 @@
   color: #17324d;
 }
 .ev-modes button {
-  min-width: 46px;
+  min-width: 38px;
   height: 44px;
   padding: 0 6px;
   border-radius: 22px;

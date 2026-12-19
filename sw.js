@@ -5,7 +5,7 @@
 // ・フォント：保存したものを優先し、うらで新しくする
 
 // ファイルを足したり消したりしたら、CORE を直して番号を上げる
-const CACHE = 'asobiba-v15';
+const CACHE = 'asobiba-v16';
 const CORE = [
   './',
   'index.html',

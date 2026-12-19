@@ -1,5 +1,5 @@
 // エレベーター：階のボタンを押して、どうぶつを行きたい階へはこぶ。10ぴきでシール
-// 「むずかしい」は 8かいだてで、どうぶつは かいの すうじ ではなく 行きたい おみせの え を だす。
+// 「むずかしい」は 12かいだてで、どうぶつは かいの すうじ ではなく 行きたい おみせの え を だす。
 // どの かいの おみせか、ビルを みて さがして はこぶ（どうぶつも たくさん くる）
 //
 //   elevator.js    画面と操作、どうぶつの動き
@@ -19,11 +19,11 @@ import { FLOORS } from './floors.js';
 import { PASSENGER_COUNT, passengerSvg } from './passengers.js';
 
 const STORAGE_KEY = 'dobutsu-ev';
-const FLOOR_OPTIONS = [3, 5, 8]; // 何階建てか
+const FLOOR_OPTIONS = [3, 5, 8, 12]; // 何階建てか
 const DEFAULT_FLOOR_COUNT = 5;
-const MAX_ACTIVE = { 3: 2, 5: 3, 8: 4 }; // 同時に待つ・乗る どうぶつの数
-const HARD_FLOOR_COUNT = 8; // むずかしい の 何階建てか
-const HARD_MAX_ACTIVE = 5;
+const MAX_ACTIVE = { 3: 2, 5: 3, 8: 4, 12: 5 }; // 同時に待つ・乗る どうぶつの数
+const HARD_FLOOR_COUNT = 12; // むずかしい の 何階建てか
+const HARD_MAX_ACTIVE = 6;
 const HARD_ARRIVAL_INTERVAL = 1; // むずかしい の、次のどうぶつが来るまで（秒）
 const CAR_CAPACITY = 3;
 const DELIVERIES_PER_STICKER = 10;
@@ -36,7 +36,7 @@ const HINT_DELAY = 5; // さわらないとき、次のボタンをゆらすま�
 const HARD_HINT_DELAY = 12; // むずかしい は じぶんで さがす じかんを ながく とる
 
 const WIDE_SCREEN = 680; // これより広いと、ボタンを右側に置く（elevator.css と同じ値）
-const DO_RE_MI = [262, 294, 330, 349, 392, 440, 494, 523];
+const DO_RE_MI = [262, 294, 330, 349, 392, 440, 494, 523, 587, 659, 698, 784]; // 1階から じゅんに
 
 /** どうぶつの状態。上から順に進む */
 const State = {
@@ -143,7 +143,7 @@ export const elevator = {
 const screenHtml = () => `
   <header class="ev-header">
     <div class="ev-modes" role="group" aria-label="なんかいだて">
-      ${FLOOR_OPTIONS.map((count) => `<button data-floors="${count}">${count}かい</button>`).join('')}
+      ${FLOOR_OPTIONS.map((count) => `<button data-floors="${count}" aria-label="${count}かいだて">${count}</button>`).join('')}
       <button data-floors="hard" aria-label="むずかしい">★★★</button>
     </div>
     <div class="ev-stars"></div>
@@ -212,7 +212,7 @@ function startGame() {
     <div class="ev-car ev-car-back"></div>
     <div class="ev-car ev-car-front"><i></i><i></i></div>`;
   el.buttons.innerHTML = floors.map(floorButtonHtml).join('');
-  for (const button of el.modes.children) {
+  for (const button of el.modes.querySelectorAll('button')) {
     const isThisMode = button.dataset.floors === 'hard' ? isHard : !isHard && Number(button.dataset.floors) === floorCount;
     button.setAttribute('aria-pressed', isThisMode);
   }
@@ -278,13 +278,13 @@ function updateLayout() {
 function floorButtonSize() {
   const panelWidth = el.buttons.clientWidth;
   if (innerWidth >= WIDE_SCREEN) {
-    const perRow = floorCount === 3 ? 1 : 2;
+    const perRow = floorCount === 3 ? 1 : floorCount <= 8 ? 2 : 3;
     const rows = Math.ceil(floorCount / perRow);
     const widthLimit = (panelWidth - 8 * (perRow - 1) - 20) / perRow;
     const heightLimit = (innerHeight - 330) / rows;
     return Math.floor(Math.min(86, widthLimit, heightLimit));
   }
-  const perRow = floorCount === 8 ? 4 : floorCount;
+  const perRow = floorCount <= 5 ? floorCount : Math.ceil(floorCount / 2); // 8階なら 4こずつ、12階なら 6こずつ 2れつ
   const maxSize = floorCount === 3 ? 88 : 72;
   return Math.floor(Math.min(maxSize, (panelWidth - 8 * (perRow - 1)) / perRow));
 }

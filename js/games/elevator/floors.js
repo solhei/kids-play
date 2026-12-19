@@ -146,4 +146,71 @@ export const FLOORS = [
       </g>
     `,
   },
+  {
+    color: '#e86a9a',
+    textColor: '#fff',
+    wallColor: '#ffe4ef',
+    name: 'はなやさん',
+    reading: 'きゅうかい',
+    scene: `
+      <path d="M10 56h80v24H10z" fill="#a86b3c"/>
+      <path d="M18 44h16l-2 14H20zM42 44h16l-2 14H44zM66 44h16l-2 14H68z" fill="#e8893c"/>
+      <path d="M26 44V26M50 44V20M74 44V28" stroke="#3b8a3e" stroke-width="3"/>
+      <g fill="#ff5a8a"><circle cx="26" cy="22" r="7"/><circle cx="74" cy="24" r="7"/></g>
+      <circle cx="50" cy="16" r="7" fill="#ffd82e"/>
+      <g fill="#fff"><circle cx="26" cy="22" r="2.5"/><circle cx="74" cy="24" r="2.5"/></g>
+      <circle cx="50" cy="16" r="2.5" fill="#ff9d1e"/>
+      <path d="M26 36q-7-2-8-8 7 1 8 8zM50 32q7-2 8-8-7 1-8 8z" fill="#48b25b"/>
+    `,
+  },
+  {
+    color: '#9c5a24',
+    textColor: '#fff',
+    wallColor: '#f6e6d4',
+    name: 'パンやさん',
+    reading: 'じゅっかい',
+    scene: `
+      <path d="M6 58h88v22H6z" fill="#c98850"/>
+      <path d="M6 58h88v5H6z" fill="#a86b3c"/>
+      <path d="M12 56q0-14 16-14t16 14z" fill="#d9954a"/>
+      <path d="M20 48l4 6M28 46l4 7M36 48l3 6" stroke="#9c5a24" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M52 56q-2-12 10-14 4-6 10-2 10-2 12 8 6 2 4 8z" fill="#f0c070"/>
+      <ellipse cx="34" cy="26" rx="20" ry="9" fill="#e8a050" transform="rotate(-12 34 26)"/>
+      <path d="M22 27l4-6M32 25l4-6M42 23l4-6" stroke="#9c5a24" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M76 12h10l4 14H72z" fill="#fff"/>
+      <path d="M72 26h18v4H72z" fill="#e8e0d0"/>
+    `,
+  },
+  {
+    color: '#3a9c9c',
+    textColor: '#fff',
+    wallColor: '#d8f2f0',
+    name: 'レストラン',
+    reading: 'じゅういっかい',
+    scene: `
+      <path d="M10 50h80v6H10z" fill="#fff"/>
+      <path d="M14 56h5v24h-5zM81 56h5v24h-5z" fill="#6f4423"/>
+      <ellipse cx="50" cy="46" rx="22" ry="6" fill="#fff" stroke="#e8e0d0" stroke-width="2"/>
+      <path d="M32 44q18-22 36 0z" fill="#ffd82e"/>
+      <path d="M38 40q4-6 8-2M52 36q4-4 8 0" stroke="#e2403c" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M20 22v20M16 22v8q0 4 4 4t4-4v-8M80 22v20M80 22q6 4 0 12" stroke="#8d99a6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    `,
+  },
+  {
+    color: '#48a82c',
+    textColor: '#fff',
+    wallColor: '#cdeeff',
+    name: 'おくじょう',
+    reading: 'じゅうにかい',
+    scene: `
+      <path d="M10 22q4-12 16-8 8-10 18 0 12-2 10 10z" fill="#fff"/>
+      <circle cx="80" cy="18" r="10" fill="#ffd21f"/>
+      <path d="M0 66h100v14H0z" fill="#7fc95a"/>
+      <path d="M0 50h100M0 50v16M14 50v16M28 50v16M42 50v16M56 50v16M70 50v16M84 50v16M98 50v16" stroke="#8d99a6" stroke-width="2.5"/>
+      <path d="M64 66V44" stroke="#8f5628" stroke-width="5"/>
+      <circle cx="64" cy="36" r="13" fill="#3b8a3e"/>
+      <g fill="#ff5a8a"><circle cx="22" cy="70" r="4"/><circle cx="36" cy="72" r="4"/></g>
+      <circle cx="29" cy="74" r="4" fill="#ffd82e"/>
+    `,
+  },
 ];
